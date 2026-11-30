@@ -171,6 +171,23 @@
       <button onclick="this.parentElement.classList.add('hidden')" class="text-amber-700 font-bold px-2">✕</button>
     </div>
 
+    <!-- LEGAL ALERT CENTER (THEO LUẬT MỚI HIỆN HÀNH) -->
+    <section id="legalAlertBanner" class="bg-white rounded-xl shadow-sm border border-rose-200 overflow-hidden">
+      <div class="px-4 py-2.5 bg-gradient-to-r from-rose-50 to-amber-50 border-b border-rose-100 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-base">⚖️</span>
+          <h2 class="text-xs sm:text-sm font-bold text-rose-900" data-i18n="legalCenterTitle">
+            Cảnh báo thời hạn theo Luật hiện hành (NĐ 219/2025/NĐ-CP &amp; Luật XNC)
+          </h2>
+          <span id="legalAlertCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white">0</span>
+        </div>
+        <button onclick="openLawGuideModal()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-800 border border-rose-200 text-[11px] font-semibold transition">
+          📜 <span data-i18n="btnLawGuide">Xem mốc luật hiện hành</span>
+        </button>
+      </div>
+      <div id="legalAlertList" class="p-3 max-h-48 overflow-y-auto space-y-1.5 text-xs"></div>
+    </section>
+
     <!-- KPI CARDS -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
       <div onclick="filterByStatus('ALL')" id="kpi-ALL" class="kpi-card cursor-pointer bg-white rounded-xl p-4 shadow-sm border-2 border-transparent hover:border-slate-300 transition">
@@ -490,6 +507,49 @@
     </div>
   </div>
 
+  <!-- MODAL: LEGAL RULES GUIDE (LUẬT HIỆN HÀNH) -->
+  <div id="lawGuideModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#8B1D24] text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm sm:text-base">📜 Quy chuẩn cảnh báo thời hạn theo Luật Việt Nam hiện hành</h3>
+        <button onclick="document.getElementById('lawGuideModal').classList.add('hidden')" class="text-white/80 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-700">
+        <p class="text-[11px] text-slate-500">Căn cứ <strong>Nghị định 219/2025/NĐ-CP</strong> (thay thế NĐ 152/2020 &amp; NĐ 70/2023) về lao động nước ngoài và <strong>Luật Nhập cảnh, xuất cảnh, quá cảnh, cư trú của người nước ngoài tại Việt Nam</strong> hiện hành:</p>
+
+        <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1">
+          <div class="font-bold text-rose-900">1. Hộ chiếu (Passport / 여권)</div>
+          <ul class="list-disc pl-5 space-y-0.5">
+            <li><span class="font-bold text-rose-700">Khẩn (Đỏ — ≤ 180 ngày / 6 tháng):</span> Không đủ điều kiện xuất nhập cảnh hoặc xin visa mới, cần làm hộ chiếu mới ngay.</li>
+            <li><span class="font-bold text-amber-700">Sắp hết hạn (Vàng — 181 đến 395 ngày):</span> Hộ chiếu phải dài hơn thời hạn TRC tối thiểu 30 ngày (thực tế thường yêu cầu còn hạn &gt; 1 năm để cấp TRC/GPLĐ). Cần lên kế hoạch đổi hộ chiếu trước khi gia hạn hồ sơ.</li>
+            <li><span class="font-bold text-emerald-700">Bình thường (Xanh — &gt; 395 ngày):</span> Đủ điều kiện làm hồ sơ dài hạn.</li>
+          </ul>
+        </div>
+
+        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
+          <div class="font-bold text-amber-900">2. Giấy phép lao động / Miễn GPLĐ (Work Permit / 노동허가서)</div>
+          <ul class="list-disc pl-5 space-y-0.5">
+            <li><span class="font-bold text-rose-700">Khẩn (Đỏ — ≤ 15 ngày hoặc Quá hạn):</span> Theo NĐ 219/2025/NĐ-CP, hồ sơ gia hạn phải nộp khi GPLĐ còn hạn <strong>từ 05 đến 45 ngày</strong> (thời gian xử lý ~10 ngày làm việc). Dưới 5 ngày sẽ mất quyền gia hạn (buộc cấp mới) hoặc bị xử phạt hành chính.</li>
+            <li><span class="font-bold text-amber-700">Cửa sổ gia hạn / Chuẩn bị (Vàng — 16 đến 90 ngày):</span> Từ 45–16 ngày là <strong>cửa sổ vàng nộp gia hạn</strong>; từ 90–46 ngày cần chuẩn bị khám sức khỏe, lý lịch tư pháp và hồ sơ giải trình.</li>
+            <li><span class="font-bold text-emerald-700">Bình thường (Xanh — &gt; 90 ngày):</span> Còn hạn an toàn (tối đa 02 năm/lần cấp).</li>
+          </ul>
+        </div>
+
+        <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1">
+          <div class="font-bold text-sky-900">3. Thẻ tạm trú (TRC / 임시거주증)</div>
+          <ul class="list-disc pl-5 space-y-0.5">
+            <li><span class="font-bold text-rose-700">Khẩn (Đỏ — ≤ 30 ngày hoặc Quá hạn):</span> Phải nộp hồ sơ gia hạn TRC ngay (xử lý 5–7 ngày làm việc). Quá hạn dù 1 ngày sẽ bị xử phạt vi phạm hành chính về cư trú.</li>
+            <li><span class="font-bold text-amber-700">Sắp hết hạn (Vàng — 31 đến 90 ngày):</span> Thực hiện đồng bộ: <strong>Gia hạn GPLĐ trước &rarr; Sau đó gia hạn TRC</strong> (thời hạn TRC LĐ1/LĐ2 tối đa 02 năm, ngắn hơn hộ chiếu ít nhất 30 ngày).</li>
+            <li><span class="font-bold text-emerald-700">Bình thường (Xanh — &gt; 90 ngày):</span> Còn hạn an toàn.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-200 flex justify-end">
+        <button onclick="document.getElementById('lawGuideModal').classList.add('hidden')" class="px-4 py-1.5 rounded-lg bg-[#8B1D24] text-white text-xs font-semibold">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] space-y-2 max-w-sm"></div>
 
@@ -573,10 +633,16 @@
       btnSettings: { vi: "Cài đặt", ko: "설정", bi: "Cài đặt | 설정" },
       btnShare: { vi: "Copy Link Share", ko: "공유 링크 복사", bi: "Link Share | 공유" },
       btnRefresh: { vi: "Tải lại dữ liệu", ko: "새로고침", bi: "Tải lại | 새로고침" },
+      legalCenterTitle: {
+        vi: "Cảnh báo thời hạn theo Luật hiện hành (NĐ 219/2025/NĐ-CP & Luật XNC)",
+        ko: "현행 베트남 법령 기준 만료 알림 (시행령 219/2025 · 출입국법)",
+        bi: "Cảnh báo theo Luật hiện hành | 현행 법령 만료 알림 (NĐ 219/2025)"
+      },
+      btnLawGuide: { vi: "Xem mốc luật hiện hành", ko: "법령 기준 보기", bi: "Mốc luật | 법령 기준" },
       kpiTotal: { vi: "Tổng nhân sự", ko: "총 인원", bi: "Tổng nhân sự | 총 인원" },
-      kpiUrgent: { vi: "Khẩn / Quá hạn (≤30 ngày)", ko: "긴급 / 만료 (≤30일)", bi: "Khẩn / Quá hạn | 긴급/만료 (≤30d)" },
-      kpiWarning: { vi: "Sắp hết hạn (31–90 ngày)", ko: "만료 임박 (31–90일)", bi: "Sắp hết hạn | 만료 임박 (31–90d)" },
-      kpiNormal: { vi: "Bình thường (>90 ngày)", ko: "정상 (>90일)", bi: "Bình thường | 정상 (>90d)" },
+      kpiUrgent: { vi: "Khẩn / Quá hạn (Theo luật)", ko: "긴급 / 만료 (법령 기준)", bi: "Khẩn / Quá hạn | 긴급/만료" },
+      kpiWarning: { vi: "Sắp hết hạn / Cửa sổ gia hạn", ko: "만료 임박 / 연장 기간", bi: "Sắp hết hạn | 만료 임박" },
+      kpiNormal: { vi: "Bình thường (An toàn)", ko: "정상 (안전)", bi: "Bình thường | 정상" },
       clickToFilter: { vi: "Click để lọc danh sách", ko: "클릭하여 필터링", bi: "Click để lọc | 클릭 필터" },
       kpiUrgentSub: { vi: "Cần xử lý ngay", ko: "즉시 처리 필요", bi: "Cần xử lý ngay | 즉시 처리" },
       kpiWarningSub: { vi: "Chuẩn bị hồ sơ gia hạn", ko: "연장 서류 준비", bi: "Chuẩn bị gia hạn | 연장 준비" },
@@ -684,19 +750,69 @@
       return Math.round((target - today) / (1000 * 60 * 60 * 24));
     }
 
-    function getDocAlertLevel(isoDate) {
+    // Legal thresholds under current Vietnam law (Decree 219/2025/ND-CP & Immigration Law)
+    function getDocAlertLevel(isoDate, docType = "TRC") {
       const days = daysRemaining(isoDate);
-      if (days === null) return { level: "NONE", days: null };
-      if (days <= 30) return { level: "URGENT", days };
-      if (days <= 90) return { level: "WARNING", days };
-      return { level: "NORMAL", days };
+      if (days === null) return { level: "NONE", days: null, lawHint: "" };
+
+      if (docType === "PASSPORT") {
+        if (days < 0) return { level: "URGENT", days, lawHint: "Hộ chiếu đã quá hạn — làm mới gấp" };
+        if (days <= 180) return { level: "URGENT", days, lawHint: "Còn ≤ 6 tháng (180 ngày): Không đủ điều kiện XNC/xin visa, đổi hộ chiếu ngay" };
+        if (days <= 395) return { level: "WARNING", days, lawHint: "Còn ≤ 13 tháng: Lên kế hoạch đổi hộ chiếu trước khi gia hạn TRC/GPLĐ (HC cần dài hơn TRC ≥ 30 ngày)" };
+        return { level: "NORMAL", days, lawHint: "Hộ chiếu còn hạn an toàn" };
+      }
+
+      if (docType === "WP") {
+        if (days < 0) return { level: "URGENT", days, lawHint: "GPLĐ đã quá hạn — nguy cơ xử phạt hành chính, buộc làm thủ tục cấp mới" };
+        if (days < 5) return { level: "URGENT", days, lawHint: "Còn < 5 ngày: Đã quá hạn nộp gia hạn theo NĐ 219/2025/NĐ-CP (cần nộp trước 5–45 ngày)" };
+        if (days <= 15) return { level: "URGENT", days, lawHint: "KHẨN (≤15 ngày): Nộp hồ sơ gia hạn GPLĐ ngay (thời gian xử lý ~10 ngày làm việc)" };
+        if (days <= 45) return { level: "WARNING", days, lawHint: "Cửa sổ vàng gia hạn GPLĐ (5–45 ngày theo NĐ 219/2025/NĐ-CP) — nộp hồ sơ ngay" };
+        if (days <= 90) return { level: "WARNING", days, lawHint: "Chuẩn bị hồ sơ gia hạn GPLĐ (khám sức khỏe, lý lịch tư pháp, giải trình)" };
+        return { level: "NORMAL", days, lawHint: "GPLĐ còn hạn an toàn" };
+      }
+
+      // Default: TRC
+      if (days < 0) return { level: "URGENT", days, lawHint: "TRC đã quá hạn cư trú — phạt hành chính theo ngày, xử lý gấp tại QLXNC" };
+      if (days <= 30) return { level: "URGENT", days, lawHint: "KHẨN (≤30 ngày): Nộp gia hạn TRC ngay (5–7 ngày làm việc, phải xong GPLĐ trước)" };
+      if (days <= 90) return { level: "WARNING", days, lawHint: "Sắp hết hạn TRC (31–90 ngày): Gia hạn GPLĐ trước rồi làm TRC đồng bộ" };
+      return { level: "NORMAL", days, lawHint: "TRC còn hạn an toàn" };
+    }
+
+    function getRecordAlerts(rec) {
+      const alerts = [];
+      const checks = [
+        { col: "NGÀY HẾT HẠN HỘ CHIẾU", type: "PASSPORT", label: "Hộ chiếu (여권)" },
+        { col: "NGÀY HẾT HẠN GPLĐ", type: "WP", label: "GPLĐ (노동허가서)" },
+        { col: "NGÀY HẾT HẠN TRC", type: "TRC", label: "Thẻ TRC (임시거주증)" }
+      ];
+      checks.forEach(c => {
+        const res = getDocAlertLevel(rec[c.col], c.type);
+        if (res.level === "URGENT" || res.level === "WARNING") {
+          alerts.push({ ...res, docLabel: c.label, expiry: rec[c.col], type: c.type });
+        }
+      });
+      // Cross-check: Passport expiry must be at least 30 days longer than TRC expiry
+      if (rec["NGÀY HẾT HẠN HỘ CHIẾU"] && rec["NGÀY HẾT HẠN TRC"]) {
+        const ppDays = daysRemaining(rec["NGÀY HẾT HẠN HỘ CHIẾU"]);
+        const trcDays = daysRemaining(rec["NGÀY HẾT HẠN TRC"]);
+        if (ppDays !== null && trcDays !== null && (ppDays - trcDays) < 30) {
+          alerts.push({
+            level: "WARNING",
+            days: ppDays - trcDays,
+            docLabel: "Đối chiếu HC & TRC",
+            expiry: rec["NGÀY HẾT HẠN HỘ CHIẾU"],
+            lawHint: "Hộ chiếu ngắn hơn hạn TRC + 30 ngày (Luật XNC yêu cầu hộ chiếu dài hơn TRC ít nhất 30 ngày)"
+          });
+        }
+      }
+      return alerts;
     }
 
     function getRecordStatus(rec) {
       const levels = [
-        getDocAlertLevel(rec["NGÀY HẾT HẠN HỘ CHIẾU"]).level,
-        getDocAlertLevel(rec["NGÀY HẾT HẠN GPLĐ"]).level,
-        getDocAlertLevel(rec["NGÀY HẾT HẠN TRC"]).level
+        getDocAlertLevel(rec["NGÀY HẾT HẠN HỘ CHIẾU"], "PASSPORT").level,
+        getDocAlertLevel(rec["NGÀY HẾT HẠN GPLĐ"], "WP").level,
+        getDocAlertLevel(rec["NGÀY HẾT HẠN TRC"], "TRC").level
       ];
       if (levels.includes("URGENT")) return "URGENT";
       if (levels.includes("WARNING")) return "WARNING";
@@ -1715,18 +1831,74 @@
       tr.innerHTML = html;
     }
 
-    function formatExpiryCell(isoDate) {
+    function formatExpiryCell(isoDate, docType = "TRC") {
       if (!isoDate) return `<span class="text-slate-300">—</span>`;
       const dmy = formatISOToDMY(isoDate);
-      const { level, days } = getDocAlertLevel(isoDate);
+      const { level, days, lawHint } = getDocAlertLevel(isoDate, docType);
+      const safeHint = escapeHtml(lawHint || "");
       if (level === "URGENT") {
         const badge = days < 0 ? `Quá ${Math.abs(days)}d` : `Còn ${days}d`;
-        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">${dmy} <span class="text-[10px] px-1 rounded bg-rose-600 text-white">${badge}</span></span>`;
+        return `<span title="${safeHint}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">${dmy} <span class="text-[10px] px-1 rounded bg-rose-600 text-white">${badge}</span></span>`;
       }
       if (level === "WARNING") {
-        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">${dmy} <span class="text-[10px] px-1 rounded bg-amber-500 text-white">${days}d</span></span>`;
+        return `<span title="${safeHint}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">${dmy} <span class="text-[10px] px-1 rounded bg-amber-500 text-white">${days}d</span></span>`;
       }
-      return `<span class="text-emerald-700 font-medium">${dmy}</span>`;
+      return `<span title="${safeHint}" class="text-emerald-700 font-medium">${dmy}</span>`;
+    }
+
+    function openLawGuideModal() {
+      document.getElementById("lawGuideModal").classList.remove("hidden");
+    }
+
+    function focusPersonInTable(fullName) {
+      document.getElementById("searchInput").value = fullName;
+      document.getElementById("statusFilter").value = "ALL";
+      document.getElementById("countryFilter").value = "ALL";
+      document.getElementById("laborFilter").value = "ALL";
+      applyFilters();
+      document.querySelector(".table-wrapper")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function renderLegalAlerts() {
+      const listEl = document.getElementById("legalAlertList");
+      const badgeEl = document.getElementById("legalAlertCountBadge");
+      const allItems = [];
+      records.forEach(rec => {
+        const alerts = getRecordAlerts(rec);
+        alerts.forEach(a => {
+          allItems.push({ name: rec["HỌ VÀ TÊN"], stt: rec["STT"], ...a });
+        });
+      });
+
+      // Sort URGENT first, then smallest remaining days
+      allItems.sort((a, b) => {
+        if (a.level !== b.level) return a.level === "URGENT" ? -1 : 1;
+        return (a.days ?? 9999) - (b.days ?? 9999);
+      });
+
+      badgeEl.textContent = allItems.length;
+      if (allItems.length === 0) {
+        badgeEl.className = "px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white";
+        listEl.innerHTML = `<div class="text-emerald-700 font-medium py-1">✅ Tất cả Hộ chiếu, GPLĐ và Thẻ tạm trú (TRC) hiện đều an toàn theo mốc Luật hiện hành.</div>`;
+        return;
+      }
+
+      badgeEl.className = "px-2 py-0.5 rounded-full text-[11px] font-bold " + (allItems.some(x => x.level === "URGENT") ? "bg-rose-600 text-white" : "bg-amber-500 text-white");
+      listEl.innerHTML = allItems.map(item => {
+        const isUrgent = item.level === "URGENT";
+        const rowCls = isUrgent ? "bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-900" : "bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-900";
+        const tagCls = isUrgent ? "bg-rose-600 text-white" : "bg-amber-500 text-white";
+        const dayText = item.days < 0 ? `Quá ${Math.abs(item.days)} ngày` : `Còn ${item.days} ngày`;
+        return `
+          <div onclick="focusPersonInTable('${escapeHtml(item.name).replace(/'/g, "\\'")}')" class="cursor-pointer flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border transition ${rowCls}">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${tagCls}">${isUrgent ? "🚨 KHẨN" : "⏳ SẮP HẠN"}</span>
+              <span class="font-bold">#${item.stt} ${escapeHtml(item.name)}</span>
+              <span class="font-semibold">[${escapeHtml(item.docLabel)}: ${formatISOToDMY(item.expiry)} — ${dayText}]</span>
+            </div>
+            <span class="text-[11px] opacity-90">${escapeHtml(item.lawHint)}</span>
+          </div>`;
+      }).join("");
     }
 
     function renderTable() {
@@ -1744,15 +1916,19 @@
       }
       emptyEl.classList.add("hidden");
 
-      const expiryCols = new Set(["NGÀY HẾT HẠN HỘ CHIẾU", "NGÀY HẾT HẠN GPLĐ", "NGÀY HẾT HẠN TRC"]);
+      const expiryColMap = {
+        "NGÀY HẾT HẠN HỘ CHIẾU": "PASSPORT",
+        "NGÀY HẾT HẠN GPLĐ": "WP",
+        "NGÀY HẾT HẠN TRC": "TRC"
+      };
       tbody.innerHTML = filtered.map(({ rec, originalIndex }) => {
         let cells = STANDARD_HEADERS.map((h, idx) => {
           const stickyClass = idx === 0 ? "sticky-col-1 font-semibold text-slate-500" : (idx === 1 ? "sticky-col-2 font-bold text-slate-800" : "");
           let content = "";
           if (idx === 1 && !isViewOnly) {
             content = `<div class="flex items-center justify-between gap-1.5"><span>${escapeHtml(rec[h] || "")}</span><button onclick="event.stopPropagation(); openPersonModal(${originalIndex})" class="px-1.5 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px]" title="Sửa toàn bộ hồ sơ">✏️</button></div>`;
-          } else if (expiryCols.has(h)) {
-            content = formatExpiryCell(rec[h]);
+          } else if (expiryColMap[h]) {
+            content = formatExpiryCell(rec[h], expiryColMap[h]);
           } else if (DATE_COL_SET.has(h)) {
             content = rec[h] ? escapeHtml(formatISOToDMY(rec[h])) : `<span class="text-slate-300">—</span>`;
           } else if (h === "CẤP MỚI" || h === "CẤP LẠI" || h === "GIA HẠN") {
@@ -1843,6 +2019,7 @@
 
     function renderAll() {
       populateCountryDropdown();
+      renderLegalAlerts();
       renderKPIs();
       renderCharts();
       renderTable();
