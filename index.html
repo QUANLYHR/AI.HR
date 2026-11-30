@@ -442,8 +442,13 @@
         <div>
           <label class="block font-bold text-slate-700 mb-1">2. Link Publish CSV (Tệp &rarr; Chia sẻ &rarr; Xuất bản lên web &rarr; .csv)</label>
           <input type="url" id="s_csvUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#8B1D24]/30" />
-          <p class="text-[11px] text-slate-500 mt-1">Dùng để tạo đường link Chia sẻ chế độ Chỉ xem (Read-only) cho người quản lý.</p>
+          <p class="text-[11px] text-slate-500 mt-1">Dùng để tạo đường link Chia sẻ chế độ Chỉ xem (Read-only) và tự động tải dữ liệu khi mở trên máy khác.</p>
         </div>
+
+        <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 cursor-pointer">
+          <input type="checkbox" id="s_autoSync" class="rounded text-emerald-600 w-4 h-4" checked />
+          <span class="text-emerald-900 font-semibold">Tự động lưu lên Google Sheet ngay mỗi khi Thêm / Sửa / Xóa (Auto-sync)</span>
+        </label>
 
         <div id="connectionTestResult" class="hidden p-2.5 rounded-lg text-xs"></div>
 
@@ -829,6 +834,7 @@
       persistRecords("Đã lưu chỉnh sửa");
       closePersonModal();
       renderAll();
+      autoSyncIfEnabled();
     }
 
     function deletePerson(index) {
@@ -840,6 +846,7 @@
       persistRecords("Đã xóa & lưu");
       renderAll();
       showToast(`Đã xóa "${name}"`, "info");
+      autoSyncIfEnabled();
     }
 
     // =========================================================================
@@ -929,6 +936,7 @@
           persistRecords(`Đã nhập ${records.length} dòng từ ${isCsv ? "CSV" : "Excel"}`);
           renderAll();
           showToast(`Nhập thành công ${records.length} nhân sự!`, "success");
+          autoSyncIfEnabled();
         } catch (err) {
           showToast("Lỗi đọc file: " + err.message, "error");
         } finally {
@@ -980,6 +988,7 @@
       const s = getSettings();
       document.getElementById("s_execUrl").value = s.execUrl || "";
       document.getElementById("s_csvUrl").value = s.csvUrl || "";
+      document.getElementById("s_autoSync").checked = s.autoSync !== false;
       document.getElementById("connectionTestResult").classList.add("hidden");
       document.getElementById("settingsModal").classList.remove("hidden");
     }
@@ -991,12 +1000,21 @@
     function saveSettings() {
       const execUrl = cleanText(document.getElementById("s_execUrl").value);
       const csvUrl = cleanText(document.getElementById("s_csvUrl").value);
+      const autoSync = document.getElementById("s_autoSync").checked;
       if (execUrl && !execUrl.endsWith("/exec")) {
         showToast("Cảnh báo: Link Apps Script nên kết thúc bằng /exec!", "warning");
       }
-      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify({ execUrl, csvUrl }));
+      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify({ execUrl, csvUrl, autoSync }));
       closeSettingsModal();
       showToast("Đã lưu cài đặt Google Sheet!", "success");
+    }
+
+    function autoSyncIfEnabled() {
+      if (isViewOnly) return;
+      const s = getSettings();
+      if (s.execUrl && s.execUrl.endsWith("/exec") && s.autoSync !== false) {
+        pushToGoogleSheet(true);
+      }
     }
 
     async function testExecConnection() {
@@ -1026,22 +1044,25 @@
       }
     }
 
-    async function pushToGoogleSheet() {
+    async function pushToGoogleSheet(isAuto = false) {
       const s = getSettings();
       if (!s.execUrl) {
-        showToast("Chưa cài đặt link Apps Script (/exec)! Đang mở Cài đặt...", "warning");
-        openSettingsModal();
+        if (!isAuto) {
+          showToast("Chưa cài đặt link Apps Script (/exec)! Đang mở Cài đặt...", "warning");
+          openSettingsModal();
+        }
         return;
       }
       if (!s.execUrl.endsWith("/exec")) {
-        showToast("Link Apps Script không hợp lệ (phải kết thúc bằng /exec).", "error");
+        if (!isAuto) showToast("Link Apps Script không hợp lệ (phải kết thúc bằng /exec).", "error");
         return;
       }
 
       const btn = document.getElementById("btnPushGS");
       const origHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = "⏳ Đang lưu...";
+      btn.innerHTML = "⏳ Đang đồng bộ...";
+      updateSaveStatus("Đang đồng bộ lên Google Sheet...", "amber");
 
       const rows = records.map((r, idx) => STANDARD_HEADERS.map(h => {
         if (h === "STT") return Number(r[h]) || idx + 1;
@@ -1565,6 +1586,13 @@
       } else {
         loadPersistedRecords();
         setLang(currentLang);
+        const s = getSettings();
+        if (records.length === 0 && s.csvUrl) {
+          viewCsvUrl = s.csvUrl;
+          loadFromCsvUrl(false).then(() => {
+            if (records.length > 0) persistRecords("Đã đồng bộ từ Google Sheet");
+          });
+        }
       }
     })();
   </script>
