@@ -177,7 +177,7 @@
         <div class="flex items-center gap-2">
           <span class="text-base">⚖️</span>
           <h2 class="text-xs sm:text-sm font-bold text-rose-900" data-i18n="legalCenterTitle">
-            Cảnh báo thời hạn theo Luật hiện hành (NĐ 219/2025/NĐ-CP &amp; Luật XNC)
+            Cảnh báo thời hạn theo Luật hiện hành (NĐ 393/2026/NĐ-CP &amp; Luật XNC)
           </h2>
           <span id="legalAlertCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-600 text-white">0</span>
         </div>
@@ -515,7 +515,10 @@
         <button onclick="document.getElementById('lawGuideModal').classList.add('hidden')" class="text-white/80 hover:text-white text-lg font-bold px-2">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-700">
-        <p class="text-[11px] text-slate-500">Căn cứ <strong>Nghị định 219/2025/NĐ-CP</strong> (thay thế NĐ 152/2020 &amp; NĐ 70/2023) về lao động nước ngoài và <strong>Luật Nhập cảnh, xuất cảnh, quá cảnh, cư trú của người nước ngoài tại Việt Nam</strong> hiện hành:</p>
+        <p class="text-[11px] text-slate-600">
+          Căn cứ <strong>Nghị định 393/2026/NĐ-CP</strong> (ban hành 20/10/2026, hiệu lực <strong>05/12/2026</strong>, thay thế NĐ 219/2025/NĐ-CP) về người lao động nước ngoài tại Việt Nam và <strong>Luật Xuất nhập cảnh hiện hành</strong>.
+          <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/393_2026_nd-cp_20102026-signed.signed.pdf" target="_blank" class="text-[#8B1D24] font-semibold underline ml-1">📄 Xem toàn văn NĐ 393/2026/NĐ-CP (PDF)</a>
+        </p>
 
         <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1">
           <div class="font-bold text-rose-900">1. Hộ chiếu (Passport / 여권)</div>
@@ -527,11 +530,12 @@
         </div>
 
         <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
-          <div class="font-bold text-amber-900">2. Giấy phép lao động / Miễn GPLĐ (Work Permit / 노동허가서)</div>
+          <div class="font-bold text-amber-900">2. Giấy phép lao động / Miễn GPLĐ (Work Permit / 노동허가서 — NĐ 393/2026/NĐ-CP)</div>
           <ul class="list-disc pl-5 space-y-0.5">
-            <li><span class="font-bold text-rose-700">Khẩn (Đỏ — ≤ 15 ngày hoặc Quá hạn):</span> Theo NĐ 219/2025/NĐ-CP, hồ sơ gia hạn phải nộp khi GPLĐ còn hạn <strong>từ 05 đến 45 ngày</strong> (thời gian xử lý ~10 ngày làm việc). Dưới 5 ngày sẽ mất quyền gia hạn (buộc cấp mới) hoặc bị xử phạt hành chính.</li>
-            <li><span class="font-bold text-amber-700">Cửa sổ gia hạn / Chuẩn bị (Vàng — 16 đến 90 ngày):</span> Từ 45–16 ngày là <strong>cửa sổ vàng nộp gia hạn</strong>; từ 90–46 ngày cần chuẩn bị khám sức khỏe, lý lịch tư pháp và hồ sơ giải trình.</li>
-            <li><span class="font-bold text-emerald-700">Bình thường (Xanh — &gt; 90 ngày):</span> Còn hạn an toàn (tối đa 02 năm/lần cấp).</li>
+            <li><span class="font-bold text-rose-700">Khẩn (Đỏ — &lt; 14 ngày lịch / 10 ngày làm việc hoặc Quá hạn):</span> Theo NĐ 393/2026/NĐ-CP, hồ sơ gia hạn phải nộp <strong>trước ít nhất 10 ngày làm việc nhưng không quá 90 ngày</strong> trước ngày hết hạn. Nộp trễ hoặc để quá hạn sẽ buộc làm thủ tục <strong>cấp mới</strong> và có nguy cơ bị xử phạt hành chính.</li>
+            <li><span class="font-bold text-amber-700">Cửa sổ nộp gia hạn (Vàng — 14 đến 90 ngày):</span> Nằm trong khung pháp định nộp hồ sơ gia hạn (Mẫu số 03 Phụ lục I, <strong>không còn bắt buộc giấy khám sức khỏe</strong> khi gia hạn; thời gian giải quyết rút ngắn còn <strong>05 ngày làm việc</strong>).</li>
+            <li><span class="font-bold text-indigo-700">Lưu ý số lần gia hạn:</span> GPLĐ chỉ được <strong>gia hạn tối đa 01 lần</strong> (tối đa 02 năm). Nếu cột <code>GIA HẠN</code> đã đánh dấu <code>X</code>, lần hết hạn tiếp theo bắt buộc phải làm thủ tục <strong>CẤP MỚI</strong>.</li>
+            <li><span class="font-bold text-emerald-700">Bình thường (Xanh — &gt; 90 ngày):</span> Còn hạn an toàn.</li>
           </ul>
         </div>
 
@@ -634,9 +638,9 @@
       btnShare: { vi: "Copy Link Share", ko: "공유 링크 복사", bi: "Link Share | 공유" },
       btnRefresh: { vi: "Tải lại dữ liệu", ko: "새로고침", bi: "Tải lại | 새로고침" },
       legalCenterTitle: {
-        vi: "Cảnh báo thời hạn theo Luật hiện hành (NĐ 219/2025/NĐ-CP & Luật XNC)",
-        ko: "현행 베트남 법령 기준 만료 알림 (시행령 219/2025 · 출입국법)",
-        bi: "Cảnh báo theo Luật hiện hành | 현행 법령 만료 알림 (NĐ 219/2025)"
+        vi: "Cảnh báo thời hạn theo Luật hiện hành (NĐ 393/2026/NĐ-CP & Luật XNC)",
+        ko: "현행 베트남 법령 기준 만료 알림 (시행령 393/2026 · 출입국법)",
+        bi: "Cảnh báo theo Luật hiện hành | 현행 법령 만료 알림 (NĐ 393/2026)"
       },
       btnLawGuide: { vi: "Xem mốc luật hiện hành", ko: "법령 기준 보기", bi: "Mốc luật | 법령 기준" },
       kpiTotal: { vi: "Tổng nhân sự", ko: "총 인원", bi: "Tổng nhân sự | 총 인원" },
@@ -750,8 +754,8 @@
       return Math.round((target - today) / (1000 * 60 * 60 * 24));
     }
 
-    // Legal thresholds under current Vietnam law (Decree 219/2025/ND-CP & Immigration Law)
-    function getDocAlertLevel(isoDate, docType = "TRC") {
+    // Legal thresholds under current Vietnam law (Decree 393/2026/ND-CP eff. 05/12/2026 & Immigration Law)
+    function getDocAlertLevel(isoDate, docType = "TRC", rec = null) {
       const days = daysRemaining(isoDate);
       if (days === null) return { level: "NONE", days: null, lawHint: "" };
 
@@ -763,18 +767,21 @@
       }
 
       if (docType === "WP") {
-        if (days < 0) return { level: "URGENT", days, lawHint: "GPLĐ đã quá hạn — nguy cơ xử phạt hành chính, buộc làm thủ tục cấp mới" };
-        if (days < 5) return { level: "URGENT", days, lawHint: "Còn < 5 ngày: Đã quá hạn nộp gia hạn theo NĐ 219/2025/NĐ-CP (cần nộp trước 5–45 ngày)" };
-        if (days <= 15) return { level: "URGENT", days, lawHint: "KHẨN (≤15 ngày): Nộp hồ sơ gia hạn GPLĐ ngay (thời gian xử lý ~10 ngày làm việc)" };
-        if (days <= 45) return { level: "WARNING", days, lawHint: "Cửa sổ vàng gia hạn GPLĐ (5–45 ngày theo NĐ 219/2025/NĐ-CP) — nộp hồ sơ ngay" };
-        if (days <= 90) return { level: "WARNING", days, lawHint: "Chuẩn bị hồ sơ gia hạn GPLĐ (khám sức khỏe, lý lịch tư pháp, giải trình)" };
-        return { level: "NORMAL", days, lawHint: "GPLĐ còn hạn an toàn" };
+        const alreadyExtended = rec && cleanText(rec["GIA HẠN"]).toUpperCase() === "X";
+        const extNote = alreadyExtended
+          ? " [⚠️ Đã gia hạn 1 lần — theo NĐ 393/2026/NĐ-CP phải làm thủ tục CẤP MỚI, không được gia hạn lần 2]"
+          : " (NĐ 393/2026: nộp trước ít nhất 10 ngày làm việc đến 90 ngày; xử lý 5 ngày làm việc, không cần giấy khám SK)";
+
+        if (days < 0) return { level: "URGENT", days, lawHint: "GPLĐ đã quá hạn — nguy cơ xử phạt hành chính, buộc làm thủ tục CẤP MỚI" };
+        if (days < 14) return { level: "URGENT", days, lawHint: "KHẨN (< 10 ngày làm việc / 14 ngày lịch): Quá hạn nộp gia hạn theo NĐ 393/2026/NĐ-CP — xử lý gấp hoặc làm CẤP MỚI!" };
+        if (days <= 90) return { level: "WARNING", days, lawHint: (alreadyExtended ? "Sắp hết hạn GPLĐ (≤90 ngày)" : "Cửa sổ nộp gia hạn GPLĐ (10 ngày làm việc – 90 ngày)") + extNote };
+        return { level: "NORMAL", days, lawHint: "GPLĐ còn hạn an toàn" + (alreadyExtended ? " (lưu ý: đã gia hạn 1 lần, lần sau phải cấp mới)" : "") };
       }
 
       // Default: TRC
       if (days < 0) return { level: "URGENT", days, lawHint: "TRC đã quá hạn cư trú — phạt hành chính theo ngày, xử lý gấp tại QLXNC" };
       if (days <= 30) return { level: "URGENT", days, lawHint: "KHẨN (≤30 ngày): Nộp gia hạn TRC ngay (5–7 ngày làm việc, phải xong GPLĐ trước)" };
-      if (days <= 90) return { level: "WARNING", days, lawHint: "Sắp hết hạn TRC (31–90 ngày): Gia hạn GPLĐ trước rồi làm TRC đồng bộ" };
+      if (days <= 90) return { level: "WARNING", days, lawHint: "Sắp hết hạn TRC (31–90 ngày): Gia hạn/Cấp mới GPLĐ trước rồi làm TRC đồng bộ" };
       return { level: "NORMAL", days, lawHint: "TRC còn hạn an toàn" };
     }
 
@@ -786,7 +793,7 @@
         { col: "NGÀY HẾT HẠN TRC", type: "TRC", label: "Thẻ TRC (임시거주증)" }
       ];
       checks.forEach(c => {
-        const res = getDocAlertLevel(rec[c.col], c.type);
+        const res = getDocAlertLevel(rec[c.col], c.type, rec);
         if (res.level === "URGENT" || res.level === "WARNING") {
           alerts.push({ ...res, docLabel: c.label, expiry: rec[c.col], type: c.type });
         }
@@ -810,9 +817,9 @@
 
     function getRecordStatus(rec) {
       const levels = [
-        getDocAlertLevel(rec["NGÀY HẾT HẠN HỘ CHIẾU"], "PASSPORT").level,
-        getDocAlertLevel(rec["NGÀY HẾT HẠN GPLĐ"], "WP").level,
-        getDocAlertLevel(rec["NGÀY HẾT HẠN TRC"], "TRC").level
+        getDocAlertLevel(rec["NGÀY HẾT HẠN HỘ CHIẾU"], "PASSPORT", rec).level,
+        getDocAlertLevel(rec["NGÀY HẾT HẠN GPLĐ"], "WP", rec).level,
+        getDocAlertLevel(rec["NGÀY HẾT HẠN TRC"], "TRC", rec).level
       ];
       if (levels.includes("URGENT")) return "URGENT";
       if (levels.includes("WARNING")) return "WARNING";
@@ -1831,10 +1838,10 @@
       tr.innerHTML = html;
     }
 
-    function formatExpiryCell(isoDate, docType = "TRC") {
+    function formatExpiryCell(isoDate, docType = "TRC", rec = null) {
       if (!isoDate) return `<span class="text-slate-300">—</span>`;
       const dmy = formatISOToDMY(isoDate);
-      const { level, days, lawHint } = getDocAlertLevel(isoDate, docType);
+      const { level, days, lawHint } = getDocAlertLevel(isoDate, docType, rec);
       const safeHint = escapeHtml(lawHint || "");
       if (level === "URGENT") {
         const badge = days < 0 ? `Quá ${Math.abs(days)}d` : `Còn ${days}d`;
@@ -1928,7 +1935,7 @@
           if (idx === 1 && !isViewOnly) {
             content = `<div class="flex items-center justify-between gap-1.5"><span>${escapeHtml(rec[h] || "")}</span><button onclick="event.stopPropagation(); openPersonModal(${originalIndex})" class="px-1.5 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px]" title="Sửa toàn bộ hồ sơ">✏️</button></div>`;
           } else if (expiryColMap[h]) {
-            content = formatExpiryCell(rec[h], expiryColMap[h]);
+            content = formatExpiryCell(rec[h], expiryColMap[h], rec);
           } else if (DATE_COL_SET.has(h)) {
             content = rec[h] ? escapeHtml(formatISOToDMY(rec[h])) : `<span class="text-slate-300">—</span>`;
           } else if (h === "CẤP MỚI" || h === "CẤP LẠI" || h === "GIA HẠN") {
