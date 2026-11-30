@@ -138,8 +138,8 @@
             <span>📤</span> <span data-i18n="btnExportExcel">Xuất Excel</span>
           </button>
 
-          <button onclick="pushToGoogleSheet()" id="btnPushGS" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold shadow-sm transition flex items-center gap-1.5">
-            <span>☁️</span> <span data-i18n="btnPushGS">Lưu Google Sheet</span>
+          <button onclick="pushToCloud()" id="btnPushGS" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+            <span>☁️</span> <span data-i18n="btnPushGS">Lưu Đám mây</span>
           </button>
 
           <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition flex items-center gap-1.5 border border-white/20">
@@ -152,7 +152,7 @@
         </div>
 
         <!-- View-only refresh button -->
-        <button id="btnRefreshView" onclick="loadFromCsvUrl(true)" class="hidden px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition">
+        <button id="btnRefreshView" onclick="refreshViewData()" class="hidden px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition">
           🔄 <span data-i18n="btnRefresh">Tải lại dữ liệu</span>
         </button>
       </div>
@@ -425,42 +425,66 @@
     </div>
   </div>
 
-  <!-- MODAL: GOOGLE SHEET SETTINGS -->
+  <!-- MODAL: CLOUD & GOOGLE SHEET SETTINGS -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 py-3.5 bg-[#8B1D24] text-white flex items-center justify-between">
-        <h3 class="font-bold text-sm sm:text-base">⚙️ Cài đặt kết nối Google Sheet</h3>
+        <h3 class="font-bold text-sm sm:text-base">⚙️ Cài đặt Đám mây (Cloud DB) &amp; Chia sẻ</h3>
         <button onclick="closeSettingsModal()" class="text-white/80 hover:text-white text-lg font-bold px-2">✕</button>
       </div>
-      <div class="p-5 space-y-4 text-xs">
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">1. Link Google Apps Script Web App (kết thúc bằng <code>/exec</code>)</label>
-          <input type="url" id="s_execUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#8B1D24]/30" />
-          <p class="text-[11px] text-slate-500 mt-1">Dùng để đẩy dữ liệu từ Web lưu trực tiếp vào Google Sheet. Bắt buộc chọn <strong>Who has access: Anyone</strong>.</p>
+      <div class="p-5 overflow-y-auto space-y-5 text-xs">
+
+        <!-- OPTION 1: GITHUB SECRET GIST CLOUD DB (RECOMMENDED - NO GOOGLE NEEDED) -->
+        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-indigo-900 text-sm">☁️ Cách 1 (Khuyên dùng): Cloud Database qua GitHub Secret Gist</h4>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold">1 Link cố định · Không cần Google</span>
+          </div>
+          <p class="text-[11px] text-indigo-800">Lưu dữ liệu trên đám mây kín (Secret Gist) bằng chính tài khoản GitHub của bạn. Sửa trên web là tự động cập nhật ngay cho người xem qua 1 link duy nhất.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">GitHub Token (chỉ cần quyền <code>gist</code>)</label>
+              <input type="password" id="s_gistToken" placeholder="ghp_... hoặc github_pat_..." class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white" />
+              <a href="https://github.com/settings/tokens/new?scopes=gist&description=HR_Dashboard_Cloud_DB" target="_blank" class="text-[11px] text-indigo-700 underline mt-1 inline-block">👉 Bấm vào đây để tạo Token (đã tích sẵn quyền gist)</a>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Cloud DB ID (Gist ID — tự tạo khi bấm nút)</label>
+              <input type="text" id="s_gistId" placeholder="Để trống và bấm Khởi tạo Cloud DB" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" onclick="initOrSyncGist()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">🚀 Khởi tạo / Đồng bộ Cloud DB ngay</button>
+            <button type="button" onclick="pullFromGistInEditMode()" class="px-3 py-1.5 rounded-lg border border-indigo-300 bg-white hover:bg-indigo-100 text-indigo-800 font-semibold">⬇️ Kéo dữ liệu từ Cloud DB về</button>
+          </div>
         </div>
 
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">2. Link Publish CSV (Tệp &rarr; Chia sẻ &rarr; Xuất bản lên web &rarr; .csv)</label>
-          <input type="url" id="s_csvUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#8B1D24]/30" />
-          <p class="text-[11px] text-slate-500 mt-1">Dùng để tạo đường link Chia sẻ chế độ Chỉ xem (Read-only) và tự động tải dữ liệu khi mở trên máy khác.</p>
+        <!-- OPTION 2: GOOGLE SHEET -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <h4 class="font-bold text-slate-800 text-sm">📊 Cách 2 (Tùy chọn): Kết nối Google Sheet cá nhân</h4>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">1. Link Google Apps Script Web App (kết thúc bằng <code>/exec</code>)</label>
+            <input type="url" id="s_execUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-[#8B1D24]/30" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">2. Link Publish CSV (Tệp &rarr; Chia sẻ &rarr; Xuất bản lên web &rarr; .csv)</label>
+            <input type="url" id="s_csvUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-[#8B1D24]/30" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="testExecConnection()" class="px-3 py-1.5 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 font-semibold">🔍 Kiểm tra link /exec</button>
+            <button type="button" onclick="pullFromCsvInEditMode()" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold">⬇️ Kéo từ CSV về</button>
+          </div>
         </div>
 
         <label class="flex items-center gap-2.5 p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 cursor-pointer">
           <input type="checkbox" id="s_autoSync" class="rounded text-emerald-600 w-4 h-4" checked />
-          <span class="text-emerald-900 font-semibold">Tự động lưu lên Google Sheet ngay mỗi khi Thêm / Sửa / Xóa (Auto-sync)</span>
+          <span class="text-emerald-900 font-semibold">Tự động đồng bộ lên Đám mây (Cloud DB / Google Sheet) ngay mỗi khi Thêm / Sửa / Xóa</span>
         </label>
 
         <div id="connectionTestResult" class="hidden p-2.5 rounded-lg text-xs"></div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="testExecConnection()" class="px-3 py-2 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 font-semibold">🔍 Kiểm tra link /exec</button>
-            <button type="button" onclick="pullFromCsvInEditMode()" class="px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold">⬇️ Kéo từ CSV về</button>
-          </div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-semibold">Đóng</button>
-            <button type="button" onclick="saveSettings()" class="px-4 py-2 rounded-lg bg-[#8B1D24] hover:bg-[#72151b] text-white font-semibold">Lưu cài đặt</button>
-          </div>
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-semibold">Đóng</button>
+          <button type="button" onclick="saveSettings()" class="px-4 py-2 rounded-lg bg-[#8B1D24] hover:bg-[#72151b] text-white font-semibold">Lưu cài đặt</button>
         </div>
       </div>
     </div>
@@ -545,7 +569,7 @@
       btnAdd: { vi: "Thêm mới", ko: "신규 추가", bi: "Thêm | 추가" },
       btnImportExcel: { vi: "Nhập Excel", ko: "엑셀 가져오기", bi: "Nhập Excel | 엑셀" },
       btnExportExcel: { vi: "Xuất Excel", ko: "엑셀 내보내기", bi: "Xuất Excel | 내보내기" },
-      btnPushGS: { vi: "Lưu Google Sheet", ko: "구글 시트 저장", bi: "Lưu Sheet | 시트 저장" },
+      btnPushGS: { vi: "Lưu Đám mây", ko: "클라우드 저장", bi: "Lưu Cloud | 클라우드" },
       btnSettings: { vi: "Cài đặt", ko: "설정", bi: "Cài đặt | 설정" },
       btnShare: { vi: "Copy Link Share", ko: "공유 링크 복사", bi: "Link Share | 공유" },
       btnRefresh: { vi: "Tải lại dữ liệu", ko: "새로고침", bi: "Tải lại | 새로고침" },
@@ -986,6 +1010,8 @@
     // =========================================================================
     function openSettingsModal() {
       const s = getSettings();
+      document.getElementById("s_gistToken").value = s.gistToken || "";
+      document.getElementById("s_gistId").value = s.gistId || "";
       document.getElementById("s_execUrl").value = s.execUrl || "";
       document.getElementById("s_csvUrl").value = s.csvUrl || "";
       document.getElementById("s_autoSync").checked = s.autoSync !== false;
@@ -998,23 +1024,205 @@
     }
 
     function saveSettings() {
+      const gistToken = cleanText(document.getElementById("s_gistToken").value);
+      const gistId = cleanText(document.getElementById("s_gistId").value);
       const execUrl = cleanText(document.getElementById("s_execUrl").value);
       const csvUrl = cleanText(document.getElementById("s_csvUrl").value);
       const autoSync = document.getElementById("s_autoSync").checked;
       if (execUrl && !execUrl.endsWith("/exec")) {
         showToast("Cảnh báo: Link Apps Script nên kết thúc bằng /exec!", "warning");
       }
-      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify({ execUrl, csvUrl, autoSync }));
+      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify({ gistToken, gistId, execUrl, csvUrl, autoSync }));
       closeSettingsModal();
-      showToast("Đã lưu cài đặt Google Sheet!", "success");
+      showToast("Đã lưu cài đặt Đám mây!", "success");
     }
 
     function autoSyncIfEnabled() {
       if (isViewOnly) return;
       const s = getSettings();
-      if (s.execUrl && s.execUrl.endsWith("/exec") && s.autoSync !== false) {
+      if (s.autoSync === false) return;
+      if (s.gistToken && s.gistId) {
+        syncToGist(true);
+      } else if (s.execUrl && s.execUrl.endsWith("/exec")) {
         pushToGoogleSheet(true);
       }
+    }
+
+    async function pushToCloud() {
+      const s = getSettings();
+      if (s.gistToken) {
+        await syncToGist(false);
+        return;
+      }
+      if (s.execUrl) {
+        await pushToGoogleSheet(false);
+        return;
+      }
+      showToast("Chưa cài đặt Cloud DB! Bạn có thể dùng ngay nút Copy Link Share hoặc cài GitHub Secret Gist trong Cài đặt.", "info");
+      openSettingsModal();
+    }
+
+    // =========================================================================
+    // 7B. GITHUB SECRET GIST CLOUD DATABASE (NO GOOGLE NEEDED)
+    // =========================================================================
+    async function initOrSyncGist() {
+      const gistToken = cleanText(document.getElementById("s_gistToken").value);
+      const gistId = cleanText(document.getElementById("s_gistId").value);
+      const s = getSettings();
+      if (!gistToken) {
+        showToast("Vui lòng dán GitHub Token (quyền gist) trước!", "warning");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify({
+        ...s,
+        gistToken,
+        gistId,
+        autoSync: document.getElementById("s_autoSync").checked
+      }));
+      await syncToGist(false);
+      const updated = getSettings();
+      if (updated.gistId) {
+        document.getElementById("s_gistId").value = updated.gistId;
+      }
+    }
+
+    async function syncToGist(isAuto = false) {
+      const s = getSettings();
+      if (!s.gistToken) {
+        if (!isAuto) showToast("Chưa có GitHub Token!", "error");
+        return;
+      }
+      const btn = document.getElementById("btnPushGS");
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = "⏳ Đang lưu Cloud...";
+      updateSaveStatus("Đang đồng bộ lên Cloud DB...", "amber");
+
+      const payload = {
+        description: "HR Foreign Docs Dashboard Cloud DB (Private Gist)",
+        public: false,
+        files: {
+          "hr_data.json": {
+            content: JSON.stringify({ updatedAt: new Date().toISOString(), records })
+          }
+        }
+      };
+
+      try {
+        const isUpdate = Boolean(s.gistId);
+        const url = isUpdate ? `https://api.github.com/gists/${encodeURIComponent(s.gistId)}` : "https://api.github.com/gists";
+        const res = await fetch(url, {
+          method: isUpdate ? "PATCH" : "POST",
+          headers: {
+            "Authorization": "Bearer " + s.gistToken,
+            "Accept": "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.message || "HTTP " + res.status);
+        }
+        if (data.id && data.id !== s.gistId) {
+          localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify({ ...s, gistId: data.id }));
+        }
+        persistRecords("☁️ Đã lưu Cloud DB");
+        if (!isAuto) {
+          showToast(`☁️ Đã lưu ${records.length} nhân sự lên Cloud DB! Bấm "Copy Link Share" để chia sẻ.`, "success");
+        }
+      } catch (err) {
+        console.error("Gist Sync Error:", err);
+        updateSaveStatus("Lỗi lưu Cloud DB", "rose");
+        showToast("❌ Lỗi Cloud DB: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
+    async function fetchGistRecords(gistId) {
+      const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(gistId)}?_t=${Date.now()}`, {
+        headers: { "Accept": "application/vnd.github+json" }
+      });
+      if (!res.ok) throw new Error("Không tải được Cloud DB (HTTP " + res.status + ")");
+      const data = await res.json();
+      const file = data.files && (data.files["hr_data.json"] || Object.values(data.files)[0]);
+      if (!file || !file.content) return [];
+      const parsed = JSON.parse(file.content);
+      const arr = Array.isArray(parsed) ? parsed : (parsed.records || []);
+      return arr.map((r, i) => mapRowToStandardRecord(r, i + 1));
+    }
+
+    async function pullFromGistInEditMode() {
+      const gistId = cleanText(document.getElementById("s_gistId").value) || getSettings().gistId;
+      if (!gistId) {
+        showToast("Vui lòng nhập Cloud DB ID (Gist ID) trước!", "warning");
+        return;
+      }
+      try {
+        const fetched = await fetchGistRecords(gistId);
+        records = fetched;
+        persistRecords(`Đã kéo ${records.length} dòng từ Cloud DB`);
+        closeSettingsModal();
+        renderAll();
+        showToast(`⬇️ Đã tải ${records.length} nhân sự mới nhất từ Cloud DB!`, "success");
+      } catch (err) {
+        showToast("Lỗi tải Cloud DB: " + err.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // 7C. INSTANT SHARE LINK (ZERO-CONFIG GZIP URL SNAPSHOT)
+    // =========================================================================
+    function bytesToBase64Url(bytes) {
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function base64UrlToBytes(str) {
+      const b64 = str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4);
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function compressRecordsToParam(recs) {
+      // Compact 2D array (19 columns) to minimize URL length
+      const rows = recs.map(r => STANDARD_HEADERS.map(h => r[h] === undefined ? "" : r[h]));
+      const jsonStr = JSON.stringify(rows);
+      const rawBytes = new TextEncoder().encode(jsonStr);
+      if (typeof CompressionStream !== "undefined") {
+        const cs = new CompressionStream("gzip");
+        const writer = cs.writable.getWriter();
+        writer.write(rawBytes);
+        writer.close();
+        const compressed = new Uint8Array(await new Response(cs.readable).arrayBuffer());
+        return "z." + bytesToBase64Url(compressed);
+      }
+      return "p." + bytesToBase64Url(rawBytes);
+    }
+
+    async function decompressParamToRecords(param) {
+      let rawBytes;
+      if (param.startsWith("z.") && typeof DecompressionStream !== "undefined") {
+        const compBytes = base64UrlToBytes(param.slice(2));
+        const ds = new DecompressionStream("gzip");
+        const writer = ds.writable.getWriter();
+        writer.write(compBytes);
+        writer.close();
+        rawBytes = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+      } else {
+        rawBytes = base64UrlToBytes(param.startsWith("p.") ? param.slice(2) : param);
+      }
+      const rows = JSON.parse(new TextDecoder().decode(rawBytes));
+      return rows.map((arr, idx) => {
+        const obj = {};
+        STANDARD_HEADERS.forEach((h, i) => { obj[h] = arr[i] !== undefined ? arr[i] : ""; });
+        return mapRowToStandardRecord(obj, idx + 1);
+      });
     }
 
     async function testExecConnection() {
@@ -1194,19 +1402,58 @@
       }
     }
 
-    function copyShareLink() {
-      const s = getSettings();
-      if (!s.csvUrl) {
-        showToast("Bạn cần dán Link Publish CSV trong Cài đặt trước khi tạo Link Share!", "warning");
-        openSettingsModal();
-        return;
+    let viewGistId = "";
+
+    async function loadFromGistId(showNotify = false) {
+      if (!viewGistId) return;
+      try {
+        updateSaveStatus("Đang tải dữ liệu từ Cloud DB...", "amber");
+        records = await fetchGistRecords(viewGistId);
+        updateSaveStatus(`Đã tải ${records.length} dòng (Cloud Live)`, "emerald");
+        renderAll();
+        if (showNotify) showToast(`Đã cập nhật ${records.length} nhân sự mới nhất!`, "success");
+      } catch (err) {
+        updateSaveStatus("Lỗi tải Cloud DB", "rose");
+        showToast("Không thể tải dữ liệu từ Cloud DB: " + err.message, "error");
       }
+    }
+
+    function refreshViewData() {
+      if (viewGistId) loadFromGistId(true);
+      else if (viewCsvUrl) loadFromCsvUrl(true);
+    }
+
+    async function copyShareLink() {
+      const s = getSettings();
       const base = window.location.origin + window.location.pathname;
-      const shareUrl = `${base}?mode=view&csv=${encodeURIComponent(s.csvUrl)}`;
+      let shareUrl = "";
+      let modeMsg = "";
+
+      if (s.gistId) {
+        shareUrl = `${base}?mode=view&gist=${encodeURIComponent(s.gistId)}`;
+        modeMsg = "🔗 Đã copy Link Share cố định (Cloud DB - tự động cập nhật)!";
+      } else if (s.csvUrl) {
+        shareUrl = `${base}?mode=view&csv=${encodeURIComponent(s.csvUrl)}`;
+        modeMsg = "🔗 Đã copy Link Share cố định (Google Sheet CSV)!";
+      } else {
+        if (records.length === 0) {
+          showToast("Chưa có dữ liệu nhân sự nào để chia sẻ!", "warning");
+          return;
+        }
+        try {
+          const encoded = await compressRecordsToParam(records);
+          shareUrl = `${base}?mode=view&d=${encoded}`;
+          modeMsg = `🔗 Đã copy Link Share trực tiếp (${records.length} nhân sự - người xem mở là thấy ngay, không cần Google)!`;
+        } catch (err) {
+          showToast("Lỗi tạo link chia sẻ: " + err.message, "error");
+          return;
+        }
+      }
+
       navigator.clipboard.writeText(shareUrl).then(() => {
-        showToast("🔗 Đã sao chép Link Share (Chế độ Chỉ xem)!", "success");
+        showToast(modeMsg, "success");
       }).catch(() => {
-        prompt("Sao chép đường link bên dưới:", shareUrl);
+        prompt("Sao chép đường link bên dưới gửi cho người xem:", shareUrl);
       });
     }
 
@@ -1636,21 +1883,43 @@
       }
 
       const params = new URLSearchParams(window.location.search);
-      if (params.get("mode") === "view" && params.get("csv")) {
+      const isViewMode = params.get("mode") === "view" && (params.get("gist") || params.get("csv") || params.get("d"));
+      if (isViewMode) {
         isViewOnly = true;
-        viewCsvUrl = params.get("csv");
         document.getElementById("editToolbar").classList.add("hidden");
         document.getElementById("backupQuickActions").classList.add("hidden");
         document.getElementById("inlineEditHint").classList.add("hidden");
         document.getElementById("viewOnlyBadge").classList.remove("hidden");
-        document.getElementById("btnRefreshView").classList.remove("hidden");
         setLang(currentLang);
-        loadFromCsvUrl(false);
+
+        if (params.get("gist")) {
+          viewGistId = params.get("gist");
+          document.getElementById("btnRefreshView").classList.remove("hidden");
+          loadFromGistId(false);
+        } else if (params.get("csv")) {
+          viewCsvUrl = params.get("csv");
+          document.getElementById("btnRefreshView").classList.remove("hidden");
+          loadFromCsvUrl(false);
+        } else if (params.get("d")) {
+          decompressParamToRecords(params.get("d")).then(loaded => {
+            records = loaded;
+            updateSaveStatus(`Chế độ xem (${records.length} nhân sự)`, "emerald");
+            renderAll();
+          }).catch(err => {
+            updateSaveStatus("Link chia sẻ bị lỗi hoặc bị cắt bớt", "rose");
+            showToast("Không thể giải mã link chia sẻ: " + err.message, "error");
+          });
+        }
       } else {
         loadPersistedRecords();
         setLang(currentLang);
         const s = getSettings();
-        if (records.length === 0 && s.csvUrl) {
+        if (records.length === 0 && s.gistId) {
+          viewGistId = s.gistId;
+          loadFromGistId(false).then(() => {
+            if (records.length > 0) persistRecords("Đã đồng bộ từ Cloud DB");
+          });
+        } else if (records.length === 0 && s.csvUrl) {
           viewCsvUrl = s.csvUrl;
           loadFromCsvUrl(false).then(() => {
             if (records.length > 0) persistRecords("Đã đồng bộ từ Google Sheet");
