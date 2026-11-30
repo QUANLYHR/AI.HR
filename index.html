@@ -3,1235 +3,1361 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HR Foreign Document Dashboard | Quản Lý Hộ Chiếu, GPLĐ & TRC</title>
-
-  <!-- Google Fonts: Inter & Noto Sans KR -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
+  <title>Quản Lý Hộ Chiếu, GPLĐ &amp; TRC | 여권 · 노동허가서 · 임시거주증 관리</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#FDF2F3',
-              100: '#FCE7E8',
-              200: '#F8C9CD',
-              600: '#991B1B',
-              700: '#8B1D24',
-              800: '#72161C',
-              900: '#581116',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- Chart.js + DataLabels Plugin -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
-
-  <!-- SheetJS (XLSX) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@0.441.0/dist/umd/lucide.min.js"></script>
-
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    /* Custom scrollbar & sticky column shadow */
-    .table-scroll::-webkit-scrollbar {
-      height: 8px;
-      width: 8px;
+    body {
+      font-family: 'Be Vietnam Pro', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+      background-color: #f4f6f9;
+      color: #1e293b;
     }
-    .table-scroll::-webkit-scrollbar-track {
-      background: #F3F4F6;
-      border-radius: 999px;
+    /* Sticky first two columns in table */
+    .table-wrapper {
+      overflow-x: auto;
+      max-height: 62vh;
+      position: relative;
     }
-    .table-scroll::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 999px;
+    table.hr-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: max-content;
+      min-width: 100%;
     }
-    .table-scroll::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
+    table.hr-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: #8B1D24;
+      color: #ffffff;
+      white-space: nowrap;
+      border-bottom: 2px solid #6b141a;
+      border-right: 1px solid rgba(255,255,255,0.15);
     }
-    .sticky-col-1 {
+    table.hr-table th.sticky-col-1,
+    table.hr-table td.sticky-col-1 {
       position: sticky;
       left: 0;
-      z-index: 20;
+      z-index: 15;
+      min-width: 54px;
+      max-width: 54px;
+      text-align: center;
     }
-    .sticky-col-2 {
+    table.hr-table th.sticky-col-2,
+    table.hr-table td.sticky-col-2 {
       position: sticky;
-      left: 52px;
-      z-index: 20;
-      box-shadow: 4px 0 8px -4px rgba(15, 23, 42, 0.12);
+      left: 54px;
+      z-index: 15;
+      min-width: 185px;
+      box-shadow: 3px 0 6px -2px rgba(0,0,0,0.1);
     }
-    thead .sticky-col-1,
-    thead .sticky-col-2 {
+    table.hr-table thead th.sticky-col-1,
+    table.hr-table thead th.sticky-col-2 {
       z-index: 30;
+      background-color: #76171d;
     }
+    table.hr-table tbody td.sticky-col-1,
+    table.hr-table tbody td.sticky-col-2 {
+      background-color: #ffffff;
+    }
+    table.hr-table tbody tr:hover td {
+      background-color: #f8fafc;
+    }
+    table.hr-table tbody tr:hover td.sticky-col-1,
+    table.hr-table tbody tr:hover td.sticky-col-2 {
+      background-color: #f1f5f9;
+    }
+    table.hr-table td {
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #f1f5f9;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
 </head>
-<body class="bg-[#F3F4F6] text-[#1F2937] font-sans antialiased min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col">
 
-  <!-- ==================== TOP HEADER ==================== -->
-  <header class="bg-gradient-to-r from-[#8B1D24] via-[#991B1B] to-[#72161C] text-white shadow-md sticky top-0 z-40">
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <!-- Brand & Title -->
+  <!-- TOP HEADER -->
+  <header class="bg-gradient-to-r from-[#8B1D24] to-[#681218] text-white shadow-md">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
-          <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+        <div class="w-10 h-10 rounded-lg bg-white/15 flex items-center justify-center font-bold text-lg border border-white/20">
+          HR
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-snug" data-i18n="appTitle">
-            Quản Lý Hộ Chiếu, GPLĐ &amp; TRC | 외국인 체류·노동허가 관리
+          <h1 class="text-base sm:text-lg font-bold leading-tight" data-i18n="appTitle">
+            Quản Lý Hộ Chiếu, GPLĐ &amp; Thẻ Tạm Trú (TRC)
           </h1>
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-red-100/90 mt-0.5">
-            <span class="inline-flex items-center gap-1">
-              <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-              <span data-i18n="lastUpdatedLabel">Cập nhật gần nhất / 최근 업데이트:</span>
-              <strong id="lastUpdatedText" class="text-white font-semibold">--</strong>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-rose-100 mt-0.5">
+            <span id="saveStatusBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white/15">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="saveStatusText">Đã sẵn sàng</span>
             </span>
-            <span id="modeBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/20 text-white">
-              <i data-lucide="edit-3" class="w-3 h-3"></i>
-              <span id="modeBadgeText">Quản trị / 관리자</span>
+            <span id="viewOnlyBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 font-semibold">
+              👁️ <span data-i18n="viewOnlyMode">Chế độ Chỉ xem (Read-only)</span>
             </span>
           </div>
         </div>
       </div>
 
-      <!-- Controls: Language, Mode Toggle, Share Link, Refresh -->
+      <!-- Language Switcher + Action Toolbar -->
       <div class="flex flex-wrap items-center gap-2">
-        <!-- Language Switcher -->
-        <div class="inline-flex bg-black/20 p-1 rounded-xl border border-white/15">
-          <button type="button" onclick="setLanguage('both')" id="lang-both" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-[#8B1D24] shadow-sm">
-            Việt - Hàn
+        <!-- Language Switch -->
+        <div class="inline-flex rounded-lg bg-black/20 p-0.5 border border-white/15 text-xs">
+          <button onclick="setLang('bi')" id="lang-bi" class="px-2.5 py-1 rounded-md font-medium transition">Việt - 한</button>
+          <button onclick="setLang('vi')" id="lang-vi" class="px-2.5 py-1 rounded-md font-medium transition">Tiếng Việt</button>
+          <button onclick="setLang('ko')" id="lang-ko" class="px-2.5 py-1 rounded-md font-medium transition">한국어</button>
+        </div>
+
+        <!-- Edit Mode Buttons -->
+        <div id="editToolbar" class="flex flex-wrap items-center gap-2">
+          <button onclick="openPersonModal()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <span>＋</span> <span data-i18n="btnAdd">Thêm mới</span>
           </button>
-          <button type="button" onclick="setLanguage('vi')" id="lang-vi" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-white/90 hover:bg-white/10">
-            Tiếng Việt
+
+          <label class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer transition flex items-center gap-1.5 border border-white/20">
+            <span>📥</span> <span data-i18n="btnImportExcel">Nhập Excel</span>
+            <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportExcel(event)" />
+          </label>
+
+          <button onclick="exportExcel()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition flex items-center gap-1.5 border border-white/20">
+            <span>📤</span> <span data-i18n="btnExportExcel">Xuất Excel</span>
           </button>
-          <button type="button" onclick="setLanguage('ko')" id="lang-ko" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-white/90 hover:bg-white/10">
-            한국어
+
+          <button onclick="pushToGoogleSheet()" id="btnPushGS" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold shadow-sm transition flex items-center gap-1.5">
+            <span>☁️</span> <span data-i18n="btnPushGS">Lưu Google Sheet</span>
+          </button>
+
+          <button onclick="openSettingsModal()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition flex items-center gap-1.5 border border-white/20">
+            <span>⚙️</span> <span data-i18n="btnSettings">Cài đặt</span>
+          </button>
+
+          <button onclick="copyShareLink()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <span>🔗</span> <span data-i18n="btnShare">Copy Link Share</span>
           </button>
         </div>
 
-        <!-- Mode Preview Toggle (Hidden if URL locked to ?mode=view) -->
-        <button type="button" id="toggleViewModeBtn" onclick="togglePreviewMode()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 border border-white/20 transition-all">
-          <i data-lucide="eye" class="w-4 h-4"></i>
-          <span id="toggleViewModeLabel">Xem thử bản Share / 공유 화면</span>
-        </button>
-
-        <!-- Copy Share Link (Admin only) -->
-        <button type="button" id="copyShareBtn" onclick="copyShareLink()" class="admin-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white text-[#8B1D24] hover:bg-red-50 shadow-sm transition-all">
-          <i data-lucide="share-2" class="w-4 h-4"></i>
-          <span data-i18n="btnShareLink">Sao chép link Share / 공유 링크 복사</span>
-        </button>
-
-        <!-- Refresh from Google Sheet CSV (Shown if CSV URL configured) -->
-        <button type="button" id="refreshCsvBtn" onclick="loadFromGoogleSheetCSV(true)" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-all">
-          <i data-lucide="refresh-cw" class="w-4 h-4"></i>
-          <span data-i18n="btnRefreshSheet">Tải mới từ Sheet / 시트 새로고침</span>
+        <!-- View-only refresh button -->
+        <button id="btnRefreshView" onclick="loadFromCsvUrl(true)" class="hidden px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition">
+          🔄 <span data-i18n="btnRefresh">Tải lại dữ liệu</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 py-5 space-y-5">
 
-    <!-- View-Only Banner (Visible in View Mode) -->
-    <div id="viewOnlyBanner" class="hidden bg-white border-l-4 border-[#8B1D24] rounded-xl p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 text-sm text-[#1F2937]">
-        <i data-lucide="lock" class="w-5 h-5 text-[#8B1D24] shrink-0"></i>
-        <span data-i18n="viewBannerText">
-          Bạn đang ở <strong>Chế độ Chỉ xem (Báo cáo chia sẻ)</strong>. Dữ liệu gốc được bảo vệ an toàn. | <strong>읽기 전용 공유 모드</strong>입니다.
-        </span>
+    <!-- Warning if opened via file:// -->
+    <div id="fileProtocolWarning" class="hidden bg-amber-50 border-l-4 border-amber-500 text-amber-900 p-3 rounded-r-lg text-xs flex items-start justify-between gap-3 shadow-sm">
+      <div>
+        <strong class="font-bold">⚠️ Lưu ý trình duyệt (file://):</strong>
+        Bạn đang mở trực tiếp file HTML từ ổ cứng (<code>file://</code>). Một số trình duyệt có thể hạn chế <code>localStorage</code> hoặc chặn gọi Google Apps Script. Hãy chạy qua Local Server (<code>http://localhost</code>) hoặc đẩy lên <strong>GitHub Pages</strong> (<code>https://...github.io/...</code>) để lưu dữ liệu ổn định nhất.
       </div>
-      <span id="csvSourceBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 shrink-0"></span>
+      <button onclick="this.parentElement.classList.add('hidden')" class="text-amber-700 font-bold px-2">✕</button>
     </div>
 
-    <!-- ==================== ADMIN ACTION BAR ==================== -->
-    <section id="adminToolbar" class="admin-only bg-white rounded-2xl p-4 shadow-sm border border-gray-200/80 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- Add New -->
-        <button type="button" onclick="openRecordModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#8B1D24] hover:bg-[#72161C] text-white shadow-sm transition-all">
-          <i data-lucide="user-plus" class="w-4 h-4"></i>
-          <span data-i18n="btnAddNew">Thêm mới / 신규 등록</span>
-        </button>
-
-        <!-- Import Excel -->
-        <label class="cursor-pointer inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-gray-100 hover:bg-gray-200 text-[#1F2937] border border-gray-200 transition-all">
-          <i data-lucide="file-up" class="w-4 h-4 text-[#8B1D24]"></i>
-          <span data-i18n="btnImportExcel">Nhập Excel / 엑셀 가져오기</span>
-          <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelImport(event)" />
-        </label>
-
-        <!-- Export Excel -->
-        <button type="button" onclick="handleExportExcel()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm transition-all">
-          <i data-lucide="file-down" class="w-4 h-4"></i>
-          <span data-i18n="btnExportExcel">Xuất Excel / 엑셀 내보내기</span>
-        </button>
-
-        <!-- Direct Push to User's Google Sheet -->
-        <button type="button" id="pushSheetBtn" onclick="pushToGoogleSheet()" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-[#1F2937] hover:bg-gray-900 text-white shadow-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed">
-          <i data-lucide="cloud-upload" class="w-4 h-4 text-emerald-400"></i>
-          <span id="pushSheetBtnText" data-i18n="btnPushSheet">Lưu lên Google Sheet của bạn / 내 구글 시트에 저장</span>
-        </button>
+    <!-- KPI CARDS -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div onclick="filterByStatus('ALL')" id="kpi-ALL" class="kpi-card cursor-pointer bg-white rounded-xl p-4 shadow-sm border-2 border-transparent hover:border-slate-300 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide" data-i18n="kpiTotal">Tổng nhân sự</span>
+          <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center text-base">👥</span>
+        </div>
+        <div class="mt-2 text-2xl sm:text-3xl font-bold text-slate-800" id="countTotal">0</div>
+        <div class="mt-1 text-[11px] text-slate-400" data-i18n="clickToFilter">Click để lọc danh sách</div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-3">
-        <!-- Auto-push checkbox -->
-        <label class="inline-flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer select-none bg-gray-50 px-3 py-2 rounded-xl border border-gray-200">
-          <input type="checkbox" id="autoPushOnExport" onchange="toggleAutoPushSetting()" class="w-4 h-4 rounded text-[#8B1D24] focus:ring-[#8B1D24]" />
-          <span data-i18n="chkAutoPush">Tự đẩy lên Sheet khi Xuất Excel / 엑셀 저장 시 시트 자동 동기화</span>
-        </label>
+      <div onclick="filterByStatus('URGENT')" id="kpi-URGENT" class="kpi-card cursor-pointer bg-white rounded-xl p-4 shadow-sm border-2 border-transparent hover:border-rose-300 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-rose-600 uppercase tracking-wide" data-i18n="kpiUrgent">Khẩn / Quá hạn (≤30 ngày)</span>
+          <span class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-base">🚨</span>
+        </div>
+        <div class="mt-2 text-2xl sm:text-3xl font-bold text-rose-600" id="countUrgent">0</div>
+        <div class="mt-1 text-[11px] text-rose-400" data-i18n="kpiUrgentSub">Cần xử lý ngay</div>
+      </div>
 
-        <!-- Google Sheet Settings -->
-        <button type="button" onclick="openSheetSettingsModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-red-50 hover:bg-red-100 text-[#8B1D24] border border-red-200 transition-all">
-          <i data-lucide="settings" class="w-4 h-4"></i>
-          <span data-i18n="btnSheetSettings">Cài đặt Google Sheet / 구글 시트 설정</span>
-          <span id="sheetStatusDot" class="w-2 h-2 rounded-full bg-gray-400"></span>
-        </button>
+      <div onclick="filterByStatus('WARNING')" id="kpi-WARNING" class="kpi-card cursor-pointer bg-white rounded-xl p-4 shadow-sm border-2 border-transparent hover:border-amber-300 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-amber-600 uppercase tracking-wide" data-i18n="kpiWarning">Sắp hết hạn (31–90 ngày)</span>
+          <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 flex items-center justify-center text-base">⏳</span>
+        </div>
+        <div class="mt-2 text-2xl sm:text-3xl font-bold text-amber-600" id="countWarning">0</div>
+        <div class="mt-1 text-[11px] text-amber-500" data-i18n="kpiWarningSub">Chuẩn bị hồ sơ gia hạn</div>
+      </div>
 
-        <!-- Reset to Default Data -->
-        <button type="button" onclick="confirmResetData()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-gray-600 hover:text-red-700 hover:bg-red-50 border border-gray-200 transition-all" title="Khôi phục dữ liệu gốc 24 nhân sự">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-          <span data-i18n="btnResetData">Khôi phục gốc / 초기화</span>
-        </button>
+      <div onclick="filterByStatus('NORMAL')" id="kpi-NORMAL" class="kpi-card cursor-pointer bg-white rounded-xl p-4 shadow-sm border-2 border-transparent hover:border-emerald-300 transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wide" data-i18n="kpiNormal">Bình thường (&gt;90 ngày)</span>
+          <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-base">✅</span>
+        </div>
+        <div class="mt-2 text-2xl sm:text-3xl font-bold text-emerald-600" id="countNormal">0</div>
+        <div class="mt-1 text-[11px] text-emerald-500" data-i18n="kpiNormalSub">Còn hạn an toàn</div>
       </div>
     </section>
 
-    <!-- ==================== KPI CARDS ==================== -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Total -->
-      <button type="button" onclick="filterByStatus('all')" id="kpi-all" class="kpi-card text-left bg-white rounded-2xl p-5 shadow-sm border-2 border-transparent hover:border-gray-300 transition-all flex items-center justify-between">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-gray-500" data-i18n="kpiTotal">Tổng nhân sự / 전체 인원</p>
-          <p id="kpiTotalVal" class="text-3xl font-extrabold text-[#1F2937] mt-1.5">0</p>
-          <p class="text-xs text-gray-500 mt-1" data-i18n="kpiTotalSub">Tất cả hồ sơ đang theo dõi / 전체 관리 대상</p>
-        </div>
-        <div class="w-12 h-12 rounded-2xl bg-gray-100 flex items-center justify-center text-[#1F2937]">
-          <i data-lucide="users" class="w-6 h-6"></i>
-        </div>
-      </button>
-
-      <!-- Urgent / Expired -->
-      <button type="button" onclick="filterByStatus('urgent')" id="kpi-urgent" class="kpi-card text-left bg-white rounded-2xl p-5 shadow-sm border-2 border-transparent hover:border-red-300 transition-all flex items-center justify-between">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-[#991B1B]" data-i18n="kpiUrgent">Khẩn / Đã hết hạn | 긴급 / 만료</p>
-          <p id="kpiUrgentVal" class="text-3xl font-extrabold text-[#991B1B] mt-1.5">0</p>
-          <p class="text-xs text-red-700/80 mt-1" data-i18n="kpiUrgentSub">≤ 30 ngày hoặc quá hạn / 30일 이하·만료</p>
-        </div>
-        <div class="w-12 h-12 rounded-2xl bg-red-100 flex items-center justify-center text-[#991B1B]">
-          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-        </div>
-      </button>
-
-      <!-- Warning / Expiring Soon -->
-      <button type="button" onclick="filterByStatus('warning')" id="kpi-warning" class="kpi-card text-left bg-white rounded-2xl p-5 shadow-sm border-2 border-transparent hover:border-amber-300 transition-all flex items-center justify-between">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-amber-700" data-i18n="kpiWarning">Sắp hết hạn / 만료 임박</p>
-          <p id="kpiWarningVal" class="text-3xl font-extrabold text-amber-600 mt-1.5">0</p>
-          <p class="text-xs text-amber-700/80 mt-1" data-i18n="kpiWarningSub">Còn 31 – 90 ngày / 잔여 31~90일</p>
-        </div>
-        <div class="w-12 h-12 rounded-2xl bg-amber-100 flex items-center justify-center text-amber-600">
-          <i data-lucide="clock-alert" class="w-6 h-6"></i>
-        </div>
-      </button>
-
-      <!-- Normal -->
-      <button type="button" onclick="filterByStatus('normal')" id="kpi-normal" class="kpi-card text-left bg-white rounded-2xl p-5 shadow-sm border-2 border-transparent hover:border-emerald-300 transition-all flex items-center justify-between">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700" data-i18n="kpiNormal">Bình thường / 정상</p>
-          <p id="kpiNormalVal" class="text-3xl font-extrabold text-emerald-600 mt-1.5">0</p>
-          <p class="text-xs text-emerald-700/80 mt-1" data-i18n="kpiNormalSub">Còn trên 90 ngày / 잔여 90일 초과</p>
-        </div>
-        <div class="w-12 h-12 rounded-2xl bg-emerald-100 flex items-center justify-center text-emerald-600">
-          <i data-lucide="check-circle-2" class="w-6 h-6"></i>
-        </div>
-      </button>
-    </section>
-
-    <!-- ==================== CHARTS SECTION ==================== -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      <!-- Chart 1: Country Bar Chart -->
-      <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-gray-200/80 flex flex-col">
+    <!-- CHARTS SECTION -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-7 bg-white rounded-xl p-4 shadow-sm border border-slate-200/70">
         <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-[#1F2937]" data-i18n="chartCountryTitle">
-              Số lượng nhân sự theo Quốc gia | 국적별 인원 현황
-            </h2>
-            <p class="text-xs text-gray-500 mt-0.5" data-i18n="chartClickHint">
-              Bấm vào từng cột để lọc danh sách bên dưới / 막대를 클릭하여 필터링
-            </p>
-          </div>
-          <span class="w-9 h-9 rounded-xl bg-red-50 text-[#8B1D24] flex items-center justify-center">
-            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-          </span>
+          <h2 class="text-sm font-bold text-slate-800" data-i18n="chartCountryTitle">Nhân sự theo Quốc gia</h2>
+          <span class="text-[11px] text-slate-400" data-i18n="chartClickHint">Click cột để lọc</span>
         </div>
-        <div class="relative h-[260px] w-full">
+        <div class="h-64 relative">
           <canvas id="countryChart"></canvas>
         </div>
       </div>
 
-      <!-- Chart 2: Labor Type Doughnut Chart -->
-      <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-gray-200/80 flex flex-col">
+      <div class="lg:col-span-5 bg-white rounded-xl p-4 shadow-sm border border-slate-200/70">
         <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-[#1F2937]" data-i18n="chartLaborTitle">
-              Cơ cấu theo Loại lao động | 근로 유형별 현황
-            </h2>
-            <p class="text-xs text-gray-500 mt-0.5" data-i18n="chartSliceHint">
-              Bấm vào từng nhóm để lọc danh sách bên dưới / 항목을 클릭하여 필터링
-            </p>
-          </div>
-          <span class="w-9 h-9 rounded-xl bg-gray-100 text-[#1F2937] flex items-center justify-center">
-            <i data-lucide="pie-chart" class="w-5 h-5"></i>
-          </span>
+          <h2 class="text-sm font-bold text-slate-800" data-i18n="chartLaborTitle">Cơ cấu theo Loại lao động</h2>
+          <span class="text-[11px] text-slate-400" data-i18n="chartClickHint2">Click mảnh để lọc</span>
         </div>
-        <div class="relative h-[260px] w-full flex items-center justify-center">
+        <div class="h-64 relative">
           <canvas id="laborChart"></canvas>
         </div>
       </div>
     </section>
 
-    <!-- ==================== SEARCH, FILTERS & DATA TABLE ==================== -->
-    <section class="bg-white rounded-2xl shadow-sm border border-gray-200/80 overflow-hidden">
+    <!-- FILTER & DATA TABLE SECTION -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200/70 overflow-hidden">
       <!-- Filter Bar -->
-      <div class="p-4 border-b border-gray-200 bg-gray-50/70 space-y-3">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <!-- Search Box -->
-          <div class="relative flex-1 max-w-md">
-            <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-            <input
-              type="text"
-              id="searchInput"
-              oninput="applyFilters()"
-              placeholder="Tìm tên, số hộ chiếu, số GPLĐ, số TRC... / 이름, 여권, 허가번호 검색"
-              class="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]"
-            />
+      <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
+          <div class="relative flex-1 min-w-[200px] max-w-xs">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+            <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Tìm tên, số HC, GPLĐ, TRC..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
           </div>
 
-          <!-- Dropdown Filters -->
-          <div class="flex flex-wrap items-center gap-2">
-            <!-- Status Filter -->
-            <select id="statusFilter" onchange="applyFilters()" class="px-3 py-2.5 text-xs sm:text-sm bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]">
-              <option value="all" data-i18n="optAllStatus">Tất cả trạng thái / 전체 상태</option>
-              <option value="urgent" data-i18n="optUrgent">Khẩn / Đã hết hạn (긴급/만료)</option>
-              <option value="warning" data-i18n="optWarning">Sắp hết hạn (만료 임박)</option>
-              <option value="normal" data-i18n="optNormal">Bình thường (정상)</option>
-            </select>
+          <select id="statusFilter" onchange="applyFilters()" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#8B1D24]/30">
+            <option value="ALL" data-i18n="optAllStatus">Tất cả trạng thái</option>
+            <option value="URGENT" data-i18n="optUrgent">Khẩn / Quá hạn (≤30d)</option>
+            <option value="WARNING" data-i18n="optWarning">Sắp hết hạn (31-90d)</option>
+            <option value="NORMAL" data-i18n="optNormal">Bình thường (>90d)</option>
+          </select>
 
-            <!-- Country Filter -->
-            <select id="countryFilter" onchange="applyFilters()" class="px-3 py-2.5 text-xs sm:text-sm bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]">
-              <option value="all" data-i18n="optAllCountry">Tất cả quốc gia / 전체 국적</option>
-            </select>
+          <select id="countryFilter" onchange="applyFilters()" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#8B1D24]/30">
+            <option value="ALL" data-i18n="optAllCountry">Tất cả quốc tịch</option>
+          </select>
 
-            <!-- Labor Type Filter -->
-            <select id="laborFilter" onchange="applyFilters()" class="px-3 py-2.5 text-xs sm:text-sm bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]">
-              <option value="all" data-i18n="optAllLabor">Tất cả loại lao động / 전체 근로 유형</option>
-              <option value="Có GPLĐ" data-i18n="laborHasWP">Có GPLĐ (노동허가서 보유)</option>
-              <option value="Miễn GPLĐ" data-i18n="laborExemptWP">Miễn GPLĐ (노동허가서 면제)</option>
-              <option value="Phụ thuộc" data-i18n="laborDependent">Phụ thuộc (동반가족)</option>
-              <option value="Chưa phân loại" data-i18n="laborUnclassified">Chưa phân loại (미분류)</option>
-            </select>
+          <select id="laborFilter" onchange="applyFilters()" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#8B1D24]/30">
+            <option value="ALL" data-i18n="optAllLabor">Tất cả loại lao động</option>
+            <option value="HAS_WP" data-i18n="laborHasWP">Có GPLĐ</option>
+            <option value="EXEMPT_WP" data-i18n="laborExemptWP">Miễn GPLĐ</option>
+            <option value="DEPENDENT" data-i18n="laborDependent">Phụ thuộc</option>
+            <option value="UNCLASSIFIED" data-i18n="laborUnclassified">Chưa phân loại</option>
+          </select>
 
-            <!-- Clear Filters -->
-            <button type="button" onclick="clearAllFilters()" class="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs sm:text-sm font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-gray-300 rounded-xl transition-all">
-              <i data-lucide="x-circle" class="w-4 h-4 text-gray-500"></i>
-              <span data-i18n="btnClearFilter">Xóa bộ lọc / 필터 초기화</span>
-            </button>
-          </div>
+          <button onclick="resetFilters()" class="px-2.5 py-1.5 text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 rounded-lg transition">
+            ↺ <span data-i18n="btnResetFilter">Xóa lọc</span>
+          </button>
         </div>
 
-        <!-- Result Count & Active Filter Pills -->
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-600">
-          <div>
-            <span data-i18n="showingText">Hiển thị / 표시 중:</span>
-            <strong id="showingCount" class="text-[#8B1D24] font-bold">0</strong> /
-            <span id="totalCount">0</span>
-            <span data-i18n="personUnit">nhân sự / 명</span>
-          </div>
-          <div class="flex items-center gap-3 text-[11px]">
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600"></span> <span data-i18n="legendUrgent">≤30 ngày / 긴급</span></span>
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> <span data-i18n="legendWarning">31–90 ngày / 임박</span></span>
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> <span data-i18n="legendNormal">&gt;90 ngày / 정상</span></span>
-          </div>
+        <div id="backupQuickActions" class="flex flex-wrap items-center gap-2 text-xs">
+          <button onclick="exportJsonBackup()" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-medium transition" title="Tải file sao lưu JSON">
+            💾 <span data-i18n="btnBackupJson">Sao lưu JSON</span>
+          </button>
+          <label class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-medium cursor-pointer transition" title="Khôi phục từ file JSON">
+            📂 <span data-i18n="btnRestoreJson">Khôi phục JSON</span>
+            <input type="file" accept=".json" class="hidden" onchange="importJsonBackup(event)" />
+          </label>
+          <button onclick="loadDemoData()" class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-medium transition">
+            ✨ <span data-i18n="btnDemo">Dữ liệu mẫu</span>
+          </button>
         </div>
       </div>
 
-      <!-- Responsive Table Container -->
-      <div class="overflow-x-auto table-scroll">
-        <table class="w-full text-left border-collapse whitespace-nowrap text-xs sm:text-[13px]">
-          <thead class="bg-[#1F2937] text-white">
-            <tr>
-              <th class="sticky-col-1 bg-[#1F2937] px-3 py-3.5 font-semibold text-center w-[52px]">STT</th>
-              <th class="sticky-col-2 bg-[#1F2937] px-4 py-3.5 font-semibold min-w-[190px]" data-i18n="colFullName">HỌ VÀ TÊN<br/><span class="text-[10px] font-normal text-gray-300">성명</span></th>
-              <th class="px-3 py-3.5 font-semibold" data-i18n="colOverall">CẢNH BÁO<br/><span class="text-[10px] font-normal text-gray-300">상태</span></th>
-              <th class="px-3 py-3.5 font-semibold" data-i18n="colLaborType">LOẠI LĐ<br/><span class="text-[10px] font-normal text-gray-300">근로유형</span></th>
-              <th class="px-3 py-3.5 font-semibold" data-i18n="colNationality">QUỐC TỊCH<br/><span class="text-[10px] font-normal text-gray-300">국적</span></th>
-              <th class="px-3 py-3.5 font-semibold" data-i18n="colDob">NĂM SINH<br/><span class="text-[10px] font-normal text-gray-300">생년월일</span></th>
-              <th class="px-3 py-3.5 font-semibold" data-i18n="colPassportNo">SỐ HỘ CHIẾU<br/><span class="text-[10px] font-normal text-gray-300">여권번호</span></th>
-              <th class="px-3 py-3.5 font-semibold" data-i18n="colPassportIssue">NGÀY CẤP HC<br/><span class="text-[10px] font-normal text-gray-300">여권발급일</span></th>
-              <th class="px-3 py-3.5 font-semibold" data-i18n="colPassportExp">HẾT HẠN HC<br/><span class="text-[10px] font-normal text-gray-300">여권만료일</span></th>
-              <th class="px-3 py-3.5 font-semibold text-center" data-i18n="colWpForm">CẤP MỚI / LẠI / GH<br/><span class="text-[10px] font-normal text-gray-300">신규/재발급/연장</span></th>
-              <th class="px-3 py-3.5 font-semibold" data-i18n="colWpNo">SỐ GPLĐ<br/><span class="text-[10px] font-normal text-gray-300">노동허가번호</span></th>
-              <th class="px-3 py-3.5 font-semibold" data-i18n="colWpIssue">NGÀY CẤP GPLĐ<br/><span class="text-[10px] font-normal text-gray-300">허가발급일</span></th>
-              <th class="px-3 py-3.5 font-semibold" data-i18n="colWpExp">HẾT HẠN GPLĐ<br/><span class="text-[10px] font-normal text-gray-300">허가만료일</span></th>
-              <th class="px-3 py-3.5 font-semibold" data-i18n="colTrcNo">SỐ THẺ TRC<br/><span class="text-[10px] font-normal text-gray-300">임시거주증번호</span></th>
-              <th class="px-3 py-3.5 font-semibold" data-i18n="colTrcIssue">NGÀY CẤP TRC<br/><span class="text-[10px] font-normal text-gray-300">TRC발급일</span></th>
-              <th class="px-3 py-3.5 font-semibold" data-i18n="colTrcExp">HẾT HẠN TRC<br/><span class="text-[10px] font-normal text-gray-300">TRC만료일</span></th>
-              <th class="px-3 py-3.5 font-semibold" data-i18n="colPosition">VỊ TRÍ CÔNG VIỆC<br/><span class="text-[10px] font-normal text-gray-300">직무</span></th>
-              <th class="px-3 py-3.5 font-semibold" data-i18n="colTitle">CHỨC DANH<br/><span class="text-[10px] font-normal text-gray-300">직책</span></th>
-              <th class="px-3 py-3.5 font-semibold" data-i18n="colNotes">GHI CHÚ<br/><span class="text-[10px] font-normal text-gray-300">비고</span></th>
-              <th class="admin-only px-3 py-3.5 font-semibold text-center" data-i18n="colActions">THAO TÁC<br/><span class="text-[10px] font-normal text-gray-300">관리</span></th>
-            </tr>
+      <!-- Result count bar -->
+      <div class="px-4 py-2 bg-white border-b border-slate-100 text-xs text-slate-500 flex items-center justify-between">
+        <span id="tableCountInfo">Hiển thị 0 / 0 nhân sự</span>
+        <span class="text-[11px] text-slate-400">19 cột chuẩn | Kéo ngang để xem đầy đủ</span>
+      </div>
+
+      <!-- Table -->
+      <div class="table-wrapper">
+        <table class="hr-table text-xs">
+          <thead>
+            <tr id="tableHeaderRow"></tr>
           </thead>
-          <tbody id="tableBody" class="divide-y divide-gray-200 bg-white">
-            <!-- Rows injected via JS -->
-          </tbody>
+          <tbody id="tableBody"></tbody>
         </table>
+      </div>
+
+      <!-- Empty state -->
+      <div id="emptyState" class="hidden py-12 px-4 text-center text-slate-500">
+        <div class="text-4xl mb-2">📋</div>
+        <p class="font-semibold text-sm text-slate-700" data-i18n="emptyTitle">Chưa có dữ liệu nhân sự</p>
+        <p class="text-xs mt-1 text-slate-400" data-i18n="emptyDesc">Bấm "Thêm mới", "Nhập Excel", hoặc cấu hình Google Sheet để bắt đầu.</p>
       </div>
     </section>
   </main>
 
-  <!-- ==================== FOOTER ==================== -->
-  <footer class="py-4 text-center text-xs text-gray-500 border-t border-gray-200 bg-white mt-6">
-    <span data-i18n="footerText">Hệ thống Quản lý Hộ chiếu, GPLĐ &amp; Thẻ tạm trú (TRC) — Tự động sao lưu &amp; Đồng bộ Google Sheets | 외국인 서류 만료 관리 대시보드</span>
-  </footer>
-
-  <!-- ==================== MODAL: ADD / EDIT RECORD (19 FIELDS) ==================== -->
-  <div id="recordModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col overflow-hidden">
-      <!-- Modal Header -->
-      <div class="px-6 py-4 bg-[#8B1D24] text-white flex items-center justify-between">
-        <h3 id="recordModalTitle" class="text-base font-bold">Thêm nhân sự mới / 신규 인원 등록</h3>
-        <button type="button" onclick="closeRecordModal()" class="p-1.5 rounded-lg hover:bg-white/15 transition-colors">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+  <!-- MODAL: ADD / EDIT PERSON -->
+  <div id="personModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#8B1D24] text-white flex items-center justify-between">
+        <h3 id="personModalTitle" class="font-bold text-sm sm:text-base">Thêm mới nhân sự</h3>
+        <button onclick="closePersonModal()" class="text-white/80 hover:text-white text-lg font-bold px-2">✕</button>
       </div>
 
-      <!-- Modal Form -->
-      <form id="recordForm" onsubmit="saveRecord(event)" class="p-6 overflow-y-auto space-y-5 flex-1">
+      <form id="personForm" onsubmit="savePerson(event)" class="p-5 overflow-y-auto space-y-4 text-xs">
         <input type="hidden" id="editIndex" value="-1" />
 
-        <!-- Group 1: Basic Info -->
+        <!-- Group 1: Thông tin cá nhân -->
         <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-[#8B1D24] mb-3 pb-1 border-b border-red-100" data-i18n="secBasic">
-            1. Thông tin cá nhân &amp; Công việc | 기본 정보 및 직무
-          </h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <h4 class="font-bold text-slate-700 border-b border-slate-200 pb-1 mb-3 text-xs uppercase tracking-wider" data-i18n="secPersonal">1. Thông tin cá nhân</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1">STT *</label>
-              <input type="number" id="f_STT" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
+              <label class="block font-semibold text-slate-600 mb-1">STT</label>
+              <input type="number" id="f_stt" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-gray-700 mb-1" data-i18n="lblFullName">HỌ VÀ TÊN / 성명 *</label>
-              <input type="text" id="f_HO_VA_TEN" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
+              <label class="block font-semibold text-slate-600 mb-1">HỌ VÀ TÊN <span class="text-rose-500">*</span></label>
+              <input type="text" id="f_fullName" required class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#8B1D24]/30" placeholder="VD: KIM MIN SU" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1" data-i18n="lblDob">NĂM SINH / 생년월일</label>
-              <input type="date" id="f_NAM_SINH" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
+              <label class="block font-semibold text-slate-600 mb-1">NĂM SINH</label>
+              <input type="date" id="f_dob" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1" data-i18n="lblNationality">QUỐC TỊCH / 국적 *</label>
-              <input type="text" id="f_QUOC_TICH" list="nationalitySuggestions" required class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
-              <datalist id="nationalitySuggestions">
-                <option value="Hàn Quốc"></option>
-                <option value="Bangladesh"></option>
-                <option value="Thái Lan"></option>
-                <option value="Nhật Bản"></option>
-              </datalist>
+              <label class="block font-semibold text-slate-600 mb-1">QUỐC TỊCH</label>
+              <input type="text" id="f_nationality" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" placeholder="VD: Hàn Quốc" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1" data-i18n="lblPosition">VỊ TRÍ CÔNG VIỆC / 직무</label>
-              <input type="text" id="f_VI_TRI" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1" data-i18n="lblTitle">CHỨC DANH CÔNG VIỆC / 직책</label>
-              <input type="text" id="f_CHUC_DANH" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
+              <label class="block font-semibold text-slate-600 mb-1">VỊ TRÍ CÔNG VIỆC</label>
+              <input type="text" id="f_jobPosition" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-gray-700 mb-1" data-i18n="lblNotes">GHI CHÚ (Ghi "Phụ thuộc" hoặc "miễn GPLĐ" nếu có) / 비고</label>
-              <input type="text" id="f_GHI_CHU" list="noteSuggestions" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
-              <datalist id="noteSuggestions">
-                <option value="Phụ thuộc"></option>
-                <option value="miễn GPLĐ"></option>
-              </datalist>
+              <label class="block font-semibold text-slate-600 mb-1">CHỨC DANH CÔNG VIỆC</label>
+              <input type="text" id="f_jobTitle" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
             </div>
           </div>
         </div>
 
-        <!-- Group 2: Passport -->
+        <!-- Group 2: Hộ chiếu & Loại hồ sơ -->
         <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-[#8B1D24] mb-3 pb-1 border-b border-red-100" data-i18n="secPassport">
-            2. Hộ chiếu | 여권 정보
-          </h4>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <h4 class="font-bold text-slate-700 border-b border-slate-200 pb-1 mb-3 text-xs uppercase tracking-wider" data-i18n="secPassport">2. Hộ chiếu &amp; Loại hồ sơ</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
             <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1" data-i18n="lblPassportNo">SỐ HỘ CHIẾU / 여권번호</label>
-              <input type="text" id="f_SO_HO_CHIEU" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
+              <label class="block font-semibold text-slate-600 mb-1">SỐ HỘ CHIẾU</label>
+              <input type="text" id="f_passportNo" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1" data-i18n="lblPassportIssue">NGÀY CẤP HỘ CHIẾU / 발급일</label>
-              <input type="date" id="f_NGAY_CAP_HC" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
+              <label class="block font-semibold text-slate-600 mb-1">NGÀY CẤP HỘ CHIẾU</label>
+              <input type="date" id="f_passportIssue" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1" data-i18n="lblPassportExp">NGÀY HẾT HẠN HỘ CHIẾU / 만료일</label>
-              <input type="date" id="f_NGAY_HH_HC" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
+              <label class="block font-semibold text-slate-600 mb-1">NGÀY HẾT HẠN HỘ CHIẾU</label>
+              <input type="date" id="f_passportExpiry" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-6 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+            <label class="inline-flex items-center gap-2 cursor-pointer font-medium">
+              <input type="checkbox" id="f_capMoi" class="rounded text-[#8B1D24]" /> CẤP MỚI (X)
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer font-medium">
+              <input type="checkbox" id="f_capLai" class="rounded text-[#8B1D24]" /> CẤP LẠI (X)
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer font-medium">
+              <input type="checkbox" id="f_giaHan" class="rounded text-[#8B1D24]" /> GIA HẠN (X)
+            </label>
+          </div>
+        </div>
+
+        <!-- Group 3: GPLĐ & TRC -->
+        <div>
+          <h4 class="font-bold text-slate-700 border-b border-slate-200 pb-1 mb-3 text-xs uppercase tracking-wider" data-i18n="secWpTrc">3. Giấy phép lao động (GPLĐ) &amp; Thẻ tạm trú (TRC)</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">SỐ GPLĐ</label>
+              <input type="text" id="f_wpNo" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">NGÀY CẤP GPLĐ</label>
+              <input type="date" id="f_wpIssue" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">NGÀY HẾT HẠN GPLĐ</label>
+              <input type="date" id="f_wpExpiry" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">SỐ THẺ TRC</label>
+              <input type="text" id="f_trcNo" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">NGÀY CẤP TRC</label>
+              <input type="date" id="f_trcIssue" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">NGÀY HẾT HẠN TRC</label>
+              <input type="date" id="f_trcExpiry" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg" />
             </div>
           </div>
         </div>
 
-        <!-- Group 3: Work Permit (GPLĐ) -->
+        <!-- Group 4: Ghi chú -->
         <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-[#8B1D24] mb-3 pb-1 border-b border-red-100" data-i18n="secWp">
-            3. Giấy phép lao động (GPLĐ) | 노동허가서
-          </h4>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-3">
-            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 cursor-pointer text-xs font-semibold">
-              <input type="checkbox" id="f_CAP_MOI" class="w-4 h-4 text-[#8B1D24] rounded" />
-              <span data-i18n="lblCapMoi">CẤP MỚI (X) / 신규</span>
-            </label>
-            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 cursor-pointer text-xs font-semibold">
-              <input type="checkbox" id="f_CAP_LAI" class="w-4 h-4 text-[#8B1D24] rounded" />
-              <span data-i18n="lblCapLai">CẤP LẠI (X) / 재발급</span>
-            </label>
-            <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 cursor-pointer text-xs font-semibold">
-              <input type="checkbox" id="f_GIA_HAN" class="w-4 h-4 text-[#8B1D24] rounded" />
-              <span data-i18n="lblGiaHan">GIA HẠN (X) / 연장</span>
-            </label>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1" data-i18n="lblWpNo">SỐ GPLĐ / 노동허가번호</label>
-              <input type="text" id="f_SO_GPLD" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1" data-i18n="lblWpIssue">NGÀY CẤP GPLĐ / 발급일</label>
-              <input type="date" id="f_NGAY_CAP_GPLD" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1" data-i18n="lblWpExp">NGÀY HẾT HẠN GPLĐ / 만료일</label>
-              <input type="date" id="f_NGAY_HH_GPLD" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
-            </div>
-          </div>
+          <label class="block font-semibold text-slate-600 mb-1">GHI CHÚ (Gợi ý: ghi "Phụ thuộc" hoặc "Miễn GPLĐ" để tự động phân loại)</label>
+          <textarea id="f_note" rows="2" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg"></textarea>
         </div>
 
-        <!-- Group 4: TRC -->
-        <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-[#8B1D24] mb-3 pb-1 border-b border-red-100" data-i18n="secTrc">
-            4. Thẻ tạm trú (TRC) | 임시거주증 (TRC)
-          </h4>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-            <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1" data-i18n="lblTrcNo">SỐ THẺ TRC / TRC 번호</label>
-              <input type="text" id="f_SO_TRC" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1" data-i18n="lblTrcIssue">NGÀY CẤP TRC / 발급일</label>
-              <input type="date" id="f_NGAY_CAP_TRC" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-gray-700 mb-1" data-i18n="lblTrcExp">NGÀY HẾT HẠN TRC / 만료일</label>
-              <input type="date" id="f_NGAY_HH_TRC" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
-            </div>
-          </div>
+        <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
+          <button type="button" onclick="closePersonModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-semibold hover:bg-slate-100">Hủy</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-[#8B1D24] hover:bg-[#72151b] text-white font-semibold shadow-sm">💾 Lưu thông tin</button>
         </div>
       </form>
-
-      <!-- Modal Footer -->
-      <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-end gap-2.5">
-        <button type="button" onclick="closeRecordModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-gray-300 transition-all" data-i18n="btnCancel">
-          Hủy / 취소
-        </button>
-        <button type="submit" form="recordForm" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#8B1D24] hover:bg-[#72161C] shadow-sm transition-all" data-i18n="btnSave">
-          Lưu thông tin / 저장
-        </button>
-      </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL: GOOGLE SHEET SETTINGS & APPS SCRIPT ==================== -->
-  <div id="sheetSettingsModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-6 py-4 bg-[#1F2937] text-white flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <i data-lucide="sheet" class="w-5 h-5 text-emerald-400"></i>
-          <h3 class="text-base font-bold" data-i18n="sheetModalTitle">Cài đặt Google Sheet cá nhân | 개인 구글 시트 연동 설정</h3>
-        </div>
-        <button type="button" onclick="closeSheetSettingsModal()" class="p-1.5 rounded-lg hover:bg-white/15">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
+  <!-- MODAL: GOOGLE SHEET SETTINGS -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#8B1D24] text-white flex items-center justify-between">
+        <h3 class="font-bold text-sm sm:text-base">⚙️ Cài đặt kết nối Google Sheet</h3>
+        <button onclick="closeSettingsModal()" class="text-white/80 hover:text-white text-lg font-bold px-2">✕</button>
       </div>
-
-      <div class="p-6 overflow-y-auto space-y-5 flex-1 text-sm">
-        <!-- Step Inputs -->
-        <div class="space-y-4">
-          <div>
-            <label class="block text-xs font-bold text-gray-800 mb-1" data-i18n="lblWebAppUrl">
-              1. Link Google Apps Script Web App (Dùng để ĐẨY dữ liệu lưu về Google Sheet của bạn)
-            </label>
-            <input type="url" id="inputWebAppUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
-            <p class="text-[11px] text-gray-500 mt-1" data-i18n="hintWebAppUrl">
-              Mỗi người làm báo cáo dán link Web App của riêng Google Sheet mình vào đây. Link chỉ lưu trong trình duyệt máy bạn.
-            </p>
-          </div>
-
-          <div>
-            <label class="block text-xs font-bold text-gray-800 mb-1" data-i18n="lblCsvUrl">
-              2. Link Google Sheets Publish CSV (Tùy chọn — Dùng để người xem mở link Share luôn thấy số liệu mới nhất)
-            </label>
-            <div class="flex flex-col sm:flex-row gap-2">
-              <input type="url" id="inputCsvUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" class="flex-1 px-3.5 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-[#8B1D24]/30 focus:border-[#8B1D24]" />
-              <button type="button" onclick="saveSheetSettings(); loadFromGoogleSheetCSV(true);" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shrink-0">
-                <span data-i18n="btnTestCsv">Tải thử từ CSV / CSV 불러오기</span>
-              </button>
-            </div>
-            <p class="text-[11px] text-gray-500 mt-1" data-i18n="hintCsvUrl">
-              Trong Google Sheet chọn: <strong>Tệp &gt; Chia sẻ &gt; Xuất bản lên web &gt; Chọn Sheet1 &gt; Chọn CSV &gt; Xuất bản</strong> rồi dán link vào đây.
-            </p>
-          </div>
-        </div>
-
-        <!-- Easy 3-Step Guide -->
-        <div class="bg-red-50/70 border border-red-200 rounded-xl p-4 space-y-2">
-          <h4 class="text-xs font-bold text-[#8B1D24] uppercase tracking-wider" data-i18n="guideTitle">
-            Hướng dẫn 3 bước tạo link Web App (Chỉ làm 1 lần duy nhất - 2 phút)
-          </h4>
-          <ol class="list-decimal list-inside text-xs text-gray-700 space-y-1.5 leading-relaxed">
-            <li data-i18n="guideStep1">Mở file Google Sheet của bạn (có tab tên <strong>Sheet1</strong>), bấm <strong>Tiện ích mở rộng (Extensions) &gt; Apps Script</strong>.</li>
-            <li data-i18n="guideStep2">Xóa toàn bộ chữ cũ, bấm nút <strong>Sao chép mã</strong> bên dưới rồi dán vào, nhấn <strong>Ctrl + S</strong> để lưu.</li>
-            <li data-i18n="guideStep3">Bấm <strong>Triển khai (Deploy) &gt; Tệp triển khai mới &gt; Ứng dụng web (Web app)</strong>. Mục <em>Người có quyền truy cập</em> chọn <strong>Bất kỳ ai (Anyone)</strong> &gt; Bấm <strong>Triển khai</strong> và copy đường link dán lên ô số 1.</li>
-          </ol>
-        </div>
-
-        <!-- Apps Script Code Box -->
+      <div class="p-5 space-y-4 text-xs">
         <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-bold text-gray-800">Google Apps Script Code (Code.gs)</span>
-            <button type="button" onclick="copyAppsScriptCode()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#8B1D24] hover:bg-[#72161C] text-white transition-all">
-              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-              <span data-i18n="btnCopyCode">Sao chép mã / 코드 복사</span>
-            </button>
-          </div>
-          <pre id="appsScriptCodeBlock" class="bg-gray-900 text-gray-100 p-4 rounded-xl text-[11px] overflow-x-auto leading-relaxed font-mono select-all"></pre>
+          <label class="block font-bold text-slate-700 mb-1">1. Link Google Apps Script Web App (kết thúc bằng <code>/exec</code>)</label>
+          <input type="url" id="s_execUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#8B1D24]/30" />
+          <p class="text-[11px] text-slate-500 mt-1">Dùng để đẩy dữ liệu từ Web lưu trực tiếp vào Google Sheet. Bắt buộc chọn <strong>Who has access: Anyone</strong>.</p>
         </div>
-      </div>
 
-      <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex items-center justify-end gap-2.5">
-        <button type="button" onclick="closeSheetSettingsModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-gray-300" data-i18n="btnClose">
-          Đóng / 닫기
-        </button>
-        <button type="button" onclick="saveSheetSettings(true)" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-[#8B1D24] hover:bg-[#72161C]" data-i18n="btnSaveSettings">
-          Lưu cài đặt / 설정 저장
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== MODAL: CUSTOM CONFIRMATION ==================== -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
-      <div class="p-5 flex items-start gap-3.5">
-        <div class="w-10 h-10 rounded-xl bg-red-100 text-[#991B1B] flex items-center justify-center shrink-0">
-          <i data-lucide="alert-circle" class="w-5 h-5"></i>
-        </div>
         <div>
-          <h3 id="confirmTitle" class="text-base font-bold text-[#1F2937]">Xác nhận / 확인</h3>
-          <p id="confirmMessage" class="text-sm text-gray-600 mt-1 leading-relaxed"></p>
+          <label class="block font-bold text-slate-700 mb-1">2. Link Publish CSV (Tệp &rarr; Chia sẻ &rarr; Xuất bản lên web &rarr; .csv)</label>
+          <input type="url" id="s_csvUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-[#8B1D24]/30" />
+          <p class="text-[11px] text-slate-500 mt-1">Dùng để tạo đường link Chia sẻ chế độ Chỉ xem (Read-only) cho người quản lý.</p>
         </div>
-      </div>
-      <div class="px-5 py-3.5 bg-gray-50 border-t border-gray-200 flex items-center justify-end gap-2">
-        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-gray-700 bg-white hover:bg-gray-100 border border-gray-300" data-i18n="btnCancel">Hủy / 취소</button>
-        <button type="button" id="confirmOkBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#991B1B] hover:bg-[#72161C]" data-i18n="btnConfirm">Xác nhận / 확인</button>
+
+        <div id="connectionTestResult" class="hidden p-2.5 rounded-lg text-xs"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-200">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="testExecConnection()" class="px-3 py-2 rounded-lg border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-800 font-semibold">🔍 Kiểm tra link /exec</button>
+            <button type="button" onclick="pullFromCsvInEditMode()" class="px-3 py-2 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold">⬇️ Kéo từ CSV về</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 font-semibold">Đóng</button>
+            <button type="button" onclick="saveSettings()" class="px-4 py-2 rounded-lg bg-[#8B1D24] hover:bg-[#72151b] text-white font-semibold">Lưu cài đặt</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] space-y-2 max-w-sm"></div>
 
-  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
   <script>
     // =========================================================================
-    // 1. CONSTANTS & DEFAULT DATA (SINGLE SOURCE OF TRUTH - EXACT 19 COLUMNS)
+    // 1. CONSTANTS & 19 STANDARD COLUMNS (SINGLE SOURCE OF TRUTH)
     // =========================================================================
-    const COLUMNS = [
-      "STT", "HỌ VÀ TÊN", "NĂM SINH", "SỐ HỘ CHIẾU", "NGÀY CẤP HỘ CHIẾU",
-      "NGÀY HẾT HẠN HỘ CHIẾU", "CẤP MỚI", "CẤP LẠI", "GIA HẠN", "SỐ GPLĐ",
-      "NGÀY CẤP GPLĐ", "NGÀY HẾT HẠN GPLĐ", "SỐ THẺ TRC", "NGÀY CẤP TRC",
-      "NGÀY HẾT HẠN TRC", "VỊ TRÍ CÔNG VIỆC", "CHỨC DANH CÔNG VIỆC",
-      "QUỐC TỊCH", "GHI CHÚ"
+    const STANDARD_HEADERS = [
+      "STT",
+      "HỌ VÀ TÊN",
+      "NĂM SINH",
+      "SỐ HỘ CHIẾU",
+      "NGÀY CẤP HỘ CHIẾU",
+      "NGÀY HẾT HẠN HỘ CHIẾU",
+      "CẤP MỚI",
+      "CẤP LẠI",
+      "GIA HẠN",
+      "SỐ GPLĐ",
+      "NGÀY CẤP GPLĐ",
+      "NGÀY HẾT HẠN GPLĐ",
+      "SỐ THẺ TRC",
+      "NGÀY CẤP TRC",
+      "NGÀY HẾT HẠN TRC",
+      "VỊ TRÍ CÔNG VIỆC",
+      "CHỨC DANH CÔNG VIỆC",
+      "QUỐC TỊCH",
+      "GHI CHÚ"
     ];
 
-    const DATE_COLUMNS = [
-      "NĂM SINH", "NGÀY CẤP HỘ CHIẾU", "NGÀY HẾT HẠN HỘ CHIẾU",
-      "NGÀY CẤP GPLĐ", "NGÀY HẾT HẠN GPLĐ", "NGÀY CẤP TRC", "NGÀY HẾT HẠN TRC"
-    ];
-
-    const TEXT_ID_COLUMNS = ["SỐ HỘ CHIẾU", "SỐ GPLĐ", "SỐ THẺ TRC"];
-
-    const STORAGE_KEYS = {
-      DATA: 'hr_foreign_docs_records_v1',
-      UPDATED_AT: 'hr_foreign_docs_updated_v1',
-      WEBAPP_URL: 'hr_foreign_docs_webapp_url_v1',
-      CSV_URL: 'hr_foreign_docs_csv_url_v1',
-      AUTO_PUSH: 'hr_foreign_docs_autopush_v1',
-      LANG: 'hr_foreign_docs_lang_v1'
+    const HEADER_LABELS_KO = {
+      "STT": "순번",
+      "HỌ VÀ TÊN": "성명",
+      "NĂM SINH": "생년월일",
+      "SỐ HỘ CHIẾU": "여권번호",
+      "NGÀY CẤP HỘ CHIẾU": "여권 발급일",
+      "NGÀY HẾT HẠN HỘ CHIẾU": "여권 만료일",
+      "CẤP MỚI": "신규",
+      "CẤP LẠI": "재발급",
+      "GIA HẠN": "연장",
+      "SỐ GPLĐ": "노동허가서 번호",
+      "NGÀY CẤP GPLĐ": "GPLĐ 발급일",
+      "NGÀY HẾT HẠN GPLĐ": "GPLĐ 만료일",
+      "SỐ THẺ TRC": "TRC 번호",
+      "NGÀY CẤP TRC": "TRC 발급일",
+      "NGÀY HẾT HẠN TRC": "TRC 만료일",
+      "VỊ TRÍ CÔNG VIỆC": "직무 위치",
+      "CHỨC DANH CÔNG VIỆC": "직책",
+      "QUỐC TỊCH": "국적",
+      "GHI CHÚ": "비고"
     };
 
-    const DEFAULT_DATA = [
-      {"STT":1,"HỌ VÀ TÊN":"SEOL KYOUNGWON","NĂM SINH":"1969-11-26","SỐ HỘ CHIẾU":"M69419732","NGÀY CẤP HỘ CHIẾU":"2019-09-05","NGÀY HẾT HẠN HỘ CHIẾU":"2029-09-05","CẤP MỚI":"X","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"080.25.1.001.174","NGÀY CẤP GPLĐ":"2025-10-09","NGÀY HẾT HẠN GPLĐ":"2027-10-08","SỐ THẺ TRC":"TI2501834","NGÀY CẤP TRC":"2025-09-24","NGÀY HẾT HẠN TRC":"2027-09-23","VỊ TRÍ CÔNG VIỆC":"Lao động kỹ thuật","CHỨC DANH CÔNG VIỆC":"GĐ Tài Chính-173","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":""},
-      {"STT":2,"HỌ VÀ TÊN":"PARK HUI CHEONG","NĂM SINH":"1972-02-04","SỐ HỘ CHIẾU":"M99524648","NGÀY CẤP HỘ CHIẾU":"2017-11-16","NGÀY HẾT HẠN HỘ CHIẾU":"2027-11-16","CẤP MỚI":"","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"","NGÀY CẤP GPLĐ":"","NGÀY HẾT HẠN GPLĐ":"","SỐ THẺ TRC":"TI2501835","NGÀY CẤP TRC":"2025-09-24","NGÀY HẾT HẠN TRC":"2027-09-23","VỊ TRÍ CÔNG VIỆC":"Nội trợ","CHỨC DANH CÔNG VIỆC":"Nội trợ","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":"Phụ thuộc"},
-      {"STT":3,"HỌ VÀ TÊN":"PARK SUN WHOAN","NĂM SINH":"1965-08-26","SỐ HỘ CHIẾU":"M67904549","NGÀY CẤP HỘ CHIẾU":"2021-10-28","NGÀY HẾT HẠN HỘ CHIẾU":"2031-10-28","CẤP MỚI":"X","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"080.25.1.001.175","NGÀY CẤP GPLĐ":"2025-10-09","NGÀY HẾT HẠN GPLĐ":"2027-10-08","SỐ THẺ TRC":"TI2501676","NGÀY CẤP TRC":"2025-09-19","NGÀY HẾT HẠN TRC":"2027-09-17","VỊ TRÍ CÔNG VIỆC":"Giám đốc điều hành","CHỨC DANH CÔNG VIỆC":"TGĐ-171","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":""},
-      {"STT":4,"HỌ VÀ TÊN":"JEONG SEUOON","NĂM SINH":"1976-02-14","SỐ HỘ CHIẾU":"M19278722","NGÀY CẤP HỘ CHIẾU":"2017-11-16","NGÀY HẾT HẠN HỘ CHIẾU":"2027-11-16","CẤP MỚI":"X","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"080.25.1.001.442","NGÀY CẤP GPLĐ":"2025-11-04","NGÀY HẾT HẠN GPLĐ":"2027-11-03","SỐ THẺ TRC":"TI2502028","NGÀY CẤP TRC":"2025-10-01","NGÀY HẾT HẠN TRC":"2027-09-30","VỊ TRÍ CÔNG VIỆC":"Chuyên gia","CHỨC DANH CÔNG VIỆC":"QL Chất Lượng -216","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":""},
-      {"STT":5,"HỌ VÀ TÊN":"JEONG YUNJUN","NĂM SINH":"2014-05-14","SỐ HỘ CHIẾU":"M445J9595","NGÀY CẤP HỘ CHIẾU":"2025-09-17","NGÀY HẾT HẠN HỘ CHIẾU":"2030-09-17","CẤP MỚI":"","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"","NGÀY CẤP GPLĐ":"","NGÀY HẾT HẠN GPLĐ":"","SỐ THẺ TRC":"TI2502030","NGÀY CẤP TRC":"2025-10-01","NGÀY HẾT HẠN TRC":"2027-09-30","VỊ TRÍ CÔNG VIỆC":"Học sinh","CHỨC DANH CÔNG VIỆC":"Học sinh","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":"Phụ thuộc"},
-      {"STT":6,"HỌ VÀ TÊN":"SHIN YEONGHEE","NĂM SINH":"1981-02-07","SỐ HỘ CHIẾU":"M85309890","NGÀY CẤP HỘ CHIẾU":"2021-10-28","NGÀY HẾT HẠN HỘ CHIẾU":"2031-10-28","CẤP MỚI":"","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"","NGÀY CẤP GPLĐ":"","NGÀY HẾT HẠN GPLĐ":"","SỐ THẺ TRC":"TI2502029","NGÀY CẤP TRC":"2025-10-01","NGÀY HẾT HẠN TRC":"2027-09-30","VỊ TRÍ CÔNG VIỆC":"Nội trợ","CHỨC DANH CÔNG VIỆC":"Nội trợ","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":"Phụ thuộc"},
-      {"STT":7,"HỌ VÀ TÊN":"KIM JIN SEOB","NĂM SINH":"1986-03-31","SỐ HỘ CHIẾU":"M76136927","NGÀY CẤP HỘ CHIẾU":"2019-08-26","NGÀY HẾT HẠN HỘ CHIẾU":"2029-08-26","CẤP MỚI":"","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"","NGÀY CẤP GPLĐ":"2025-10-09","NGÀY HẾT HẠN GPLĐ":"2027-10-08","SỐ THẺ TRC":"TI2501389","NGÀY CẤP TRC":"2025-09-05","NGÀY HẾT HẠN TRC":"2027-09-04","VỊ TRÍ CÔNG VIỆC":"Chuyên gia","CHỨC DANH CÔNG VIỆC":"QL Kinh Doanh","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":"miễn GPLĐ"},
-      {"STT":8,"HỌ VÀ TÊN":"PAMKHUNTHOD SUTANIWAT","NĂM SINH":"1978-04-27","SỐ HỘ CHIẾU":"AC5601505","NGÀY CẤP HỘ CHIẾU":"2023-08-16","NGÀY HẾT HẠN HỘ CHIẾU":"2033-08-15","CẤP MỚI":"X","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"080.25.1.001.176","NGÀY CẤP GPLĐ":"2025-10-15","NGÀY HẾT HẠN GPLĐ":"2027-10-14","SỐ THẺ TRC":"TI2501751","NGÀY CẤP TRC":"2025-09-23","NGÀY HẾT HẠN TRC":"2027-09-21","VỊ TRÍ CÔNG VIỆC":"Chuyên gia","CHỨC DANH CÔNG VIỆC":"QLSX -312","QUỐC TỊCH":"Thái Lan","GHI CHÚ":""},
-      {"STT":9,"HỌ VÀ TÊN":"YAMANE KIYOKUNI","NĂM SINH":"1985-01-19","SỐ HỘ CHIẾU":"TZ1361482","NGÀY CẤP HỘ CHIẾU":"2019-05-09","NGÀY HẾT HẠN HỘ CHIẾU":"2029-05-09","CẤP MỚI":"X","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"080.25.1.006.220","NGÀY CẤP GPLĐ":"2025-07-16","NGÀY HẾT HẠN GPLĐ":"2027-07-15","SỐ THẺ TRC":"TI2500368","NGÀY CẤP TRC":"2025-07-09","NGÀY HẾT HẠN TRC":"2027-07-08","VỊ TRÍ CÔNG VIỆC":"Lao động kỹ thuật","CHỨC DANH CÔNG VIỆC":"QLKD -333","QUỐC TỊCH":"Nhật Bản","GHI CHÚ":""},
-      {"STT":10,"HỌ VÀ TÊN":"LEE SANG OH","NĂM SINH":"1969-06-01","SỐ HỘ CHIẾU":"M371U6928","NGÀY CẤP HỘ CHIẾU":"2022-06-09","NGÀY HẾT HẠN HỘ CHIẾU":"2032-06-09","CẤP MỚI":"X","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"080.26.1.004.219","NGÀY CẤP GPLĐ":"2026-08-20","NGÀY HẾT HẠN GPLĐ":"2028-08-19","SỐ THẺ TRC":"TI2603770","NGÀY CẤP TRC":"2026-07-15","NGÀY HẾT HẠN TRC":"2028-07-13","VỊ TRÍ CÔNG VIỆC":"Lao động kỹ thuật","CHỨC DANH CÔNG VIỆC":"QLSX -815","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":""},
-      {"STT":11,"HỌ VÀ TÊN":"YOO JAEIN","NĂM SINH":"1958-12-29","SỐ HỘ CHIẾU":"M13035357","NGÀY CẤP HỘ CHIẾU":"2018-06-28","NGÀY HẾT HẠN HỘ CHIẾU":"2028-06-28","CẤP MỚI":"X","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"080.26.1.004.031","NGÀY CẤP GPLĐ":"2026-08-14","NGÀY HẾT HẠN GPLĐ":"2028-08-13","SỐ THẺ TRC":"TI2603726","NGÀY CẤP TRC":"2026-07-13","NGÀY HẾT HẠN TRC":"2028-05-28","VỊ TRÍ CÔNG VIỆC":"Lao động kỹ thuật","CHỨC DANH CÔNG VIỆC":"QLSX -754","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":""},
-      {"STT":12,"HỌ VÀ TÊN":"PARK KUNTAE","NĂM SINH":"1978-08-08","SỐ HỘ CHIẾU":"M24968230","NGÀY CẤP HỘ CHIẾU":"2020-07-01","NGÀY HẾT HẠN HỘ CHIẾU":"2030-07-01","CẤP MỚI":"X","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"080.26.1.005.017","NGÀY CẤP GPLĐ":"2026-09-19","NGÀY HẾT HẠN GPLĐ":"2028-09-18","SỐ THẺ TRC":"TI2604497","NGÀY CẤP TRC":"2026-08-11","NGÀY HẾT HẠN TRC":"2028-08-10","VỊ TRÍ CÔNG VIỆC":"Lao động kỹ thuật","CHỨC DANH CÔNG VIỆC":"QLSX -815","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":""},
-      {"STT":13,"HỌ VÀ TÊN":"LEE KYEONG MI","NĂM SINH":"1976-12-02","SỐ HỘ CHIẾU":"M43420550","NGÀY CẤP HỘ CHIẾU":"2020-01-07","NGÀY HẾT HẠN HỘ CHIẾU":"2030-01-07","CẤP MỚI":"","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"","NGÀY CẤP GPLĐ":"","NGÀY HẾT HẠN GPLĐ":"","SỐ THẺ TRC":"TI2605257","NGÀY CẤP TRC":"2026-09-10","NGÀY HẾT HẠN TRC":"2028-08-10","VỊ TRÍ CÔNG VIỆC":"Nội trợ","CHỨC DANH CÔNG VIỆC":"Nội trợ","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":"Phụ thuộc"},
-      {"STT":14,"HỌ VÀ TÊN":"PARK IAN","NĂM SINH":"2019-05-23","SỐ HỘ CHIẾU":"M851V1879","NGÀY CẤP HỘ CHIẾU":"2024-10-01","NGÀY HẾT HẠN HỘ CHIẾU":"2029-10-01","CẤP MỚI":"","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"","NGÀY CẤP GPLĐ":"","NGÀY HẾT HẠN GPLĐ":"","SỐ THẺ TRC":"TI2605256","NGÀY CẤP TRC":"2026-09-10","NGÀY HẾT HẠN TRC":"2028-08-10","VỊ TRÍ CÔNG VIỆC":"Học sinh","CHỨC DANH CÔNG VIỆC":"Học sinh","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":"Phụ thuộc"},
-      {"STT":15,"HỌ VÀ TÊN":"KIM WOORAM","NĂM SINH":"1968-01-01","SỐ HỘ CHIẾU":"M59840327","NGÀY CẤP HỘ CHIẾU":"2019-08-13","NGÀY HẾT HẠN HỘ CHIẾU":"2029-08-13","CẤP MỚI":"","CẤP LẠI":"","GIA HẠN":"X","SỐ GPLĐ":"080.26.2.005.972","NGÀY CẤP GPLĐ":"2026-09-30","NGÀY HẾT HẠN GPLĐ":"2028-09-29","SỐ THẺ TRC":"TI2605437","NGÀY CẤP TRC":"2026-09-17","NGÀY HẾT HẠN TRC":"2028-09-16","VỊ TRÍ CÔNG VIỆC":"Lao động kỹ thuật","CHỨC DANH CÔNG VIỆC":"QLSX -815","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":""},
-      {"STT":16,"HỌ VÀ TÊN":"KIM HYUNWOO","NĂM SINH":"1969-05-15","SỐ HỘ CHIẾU":"M97119576","NGÀY CẤP HỘ CHIẾU":"2018-11-07","NGÀY HẾT HẠN HỘ CHIẾU":"2028-11-07","CẤP MỚI":"","CẤP LẠI":"","GIA HẠN":"X","SỐ GPLĐ":"080.26.2.005.915","NGÀY CẤP GPLĐ":"2026-09-29","NGÀY HẾT HẠN GPLĐ":"2028-09-28","SỐ THẺ TRC":"TI2605149","NGÀY CẤP TRC":"2026-09-08","NGÀY HẾT HẠN TRC":"2028-09-07","VỊ TRÍ CÔNG VIỆC":"Lao động kỹ thuật","CHỨC DANH CÔNG VIỆC":"QLSX -815","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":""},
-      {"STT":17,"HỌ VÀ TÊN":"CHO YONGMIN","NĂM SINH":"1975-06-14","SỐ HỘ CHIẾU":"M86069092","NGÀY CẤP HỘ CHIẾU":"2018-09-13","NGÀY HẾT HẠN HỘ CHIẾU":"2028-09-13","CẤP MỚI":"","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"","NGÀY CẤP GPLĐ":"2026-10-06","NGÀY HẾT HẠN GPLĐ":"2028-10-05","SỐ THẺ TRC":"TI2605439","NGÀY CẤP TRC":"2026-09-17","NGÀY HẾT HẠN TRC":"2028-08-13","VỊ TRÍ CÔNG VIỆC":"Chuyên gia","CHỨC DANH CÔNG VIỆC":"QLSX -815","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":"miễn GPLĐ"},
-      {"STT":18,"HỌ VÀ TÊN":"KWON YONGHYUN","NĂM SINH":"1991-12-18","SỐ HỘ CHIẾU":"M98163911","NGÀY CẤP HỘ CHIẾU":"2018-11-26","NGÀY HẾT HẠN HỘ CHIẾU":"2028-11-26","CẤP MỚI":"","CẤP LẠI":"","GIA HẠN":"X","SỐ GPLĐ":"80.26.2.020.097","NGÀY CẤP GPLĐ":"2026-11-29","NGÀY HẾT HẠN GPLĐ":"2028-11-28","SỐ THẺ TRC":"TI2606913","NGÀY CẤP TRC":"2026-11-12","NGÀY HẾT HẠN TRC":"2028-10-26","VỊ TRÍ CÔNG VIỆC":"Lao động kỹ thuật","CHỨC DANH CÔNG VIỆC":"QLSX -754","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":""},
-      {"STT":19,"HỌ VÀ TÊN":"KANG NAEON","NĂM SINH":"1997-02-28","SỐ HỘ CHIẾU":"M626S5562","NGÀY CẤP HỘ CHIẾU":"2025-10-29","NGÀY HẾT HẠN HỘ CHIẾU":"2035-10-29","CẤP MỚI":"","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"","NGÀY CẤP GPLĐ":"","NGÀY HẾT HẠN GPLĐ":"","SỐ THẺ TRC":"TI2606914","NGÀY CẤP TRC":"2026-11-12","NGÀY HẾT HẠN TRC":"2028-10-26","VỊ TRÍ CÔNG VIỆC":"Nội trợ","CHỨC DANH CÔNG VIỆC":"Nội trợ","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":"Phụ thuộc"},
-      {"STT":20,"HỌ VÀ TÊN":"KIM DOHYUN","NĂM SINH":"1994-03-25","SỐ HỘ CHIẾU":"M010Q1106","NGÀY CẤP HỘ CHIẾU":"2026-09-28","NGÀY HẾT HẠN HỘ CHIẾU":"2036-09-28","CẤP MỚI":"","CẤP LẠI":"","GIA HẠN":"X","SỐ GPLĐ":"80.26.2.020.098","NGÀY CẤP GPLĐ":"2026-12-02","NGÀY HẾT HẠN GPLĐ":"2028-12-01","SỐ THẺ TRC":"TI2606916","NGÀY CẤP TRC":"2026-11-12","NGÀY HẾT HẠN TRC":"2028-11-10","VỊ TRÍ CÔNG VIỆC":"Chuyên gia","CHỨC DANH CÔNG VIỆC":"QLSX -815","QUỐC TỊCH":"Hàn Quốc","GHI CHÚ":""},
-      {"STT":21,"HỌ VÀ TÊN":"BISSASH MD MAINUL","NĂM SINH":"2002-02-01","SỐ HỘ CHIẾU":"A14970017","NGÀY CẤP HỘ CHIẾU":"2025-10-27","NGÀY HẾT HẠN HỘ CHIẾU":"2035-10-26","CẤP MỚI":"X","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"80.26.1.020.455","NGÀY CẤP GPLĐ":"2026-11-09","NGÀY HẾT HẠN GPLĐ":"2028-11-08","SỐ THẺ TRC":"TI2607000","NGÀY CẤP TRC":"2026-11-16","NGÀY HẾT HẠN TRC":"2028-11-08","VỊ TRÍ CÔNG VIỆC":"Lao động kỹ thuật","CHỨC DANH CÔNG VIỆC":"LĐKT -815","QUỐC TỊCH":"Bangladesh","GHI CHÚ":""},
-      {"STT":22,"HỌ VÀ TÊN":"MIA MD AFJAL","NĂM SINH":"2002-11-15","SỐ HỘ CHIẾU":"A02416620","NGÀY CẤP HỘ CHIẾU":"2021-12-07","NGÀY HẾT HẠN HỘ CHIẾU":"2031-12-06","CẤP MỚI":"X","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"80.26.1.020.454","NGÀY CẤP GPLĐ":"2026-11-09","NGÀY HẾT HẠN GPLĐ":"2028-11-08","SỐ THẺ TRC":"TI2607001","NGÀY CẤP TRC":"2026-11-16","NGÀY HẾT HẠN TRC":"2028-11-08","VỊ TRÍ CÔNG VIỆC":"Lao động kỹ thuật","CHỨC DANH CÔNG VIỆC":"LĐKT -815","QUỐC TỊCH":"Bangladesh","GHI CHÚ":""},
-      {"STT":23,"HỌ VÀ TÊN":"ISLAM MD MOZIDUL","NĂM SINH":"1998-01-01","SỐ HỘ CHIẾU":"A19218042","NGÀY CẤP HỘ CHIẾU":"2025-06-30","NGÀY HẾT HẠN HỘ CHIẾU":"2035-06-29","CẤP MỚI":"X","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"80.26.1.020.456","NGÀY CẤP GPLĐ":"2026-11-09","NGÀY HẾT HẠN GPLĐ":"2028-11-08","SỐ THẺ TRC":"TI2607037","NGÀY CẤP TRC":"2026-11-17","NGÀY HẾT HẠN TRC":"2028-11-08","VỊ TRÍ CÔNG VIỆC":"Lao động kỹ thuật","CHỨC DANH CÔNG VIỆC":"LĐKT -815","QUỐC TỊCH":"Bangladesh","GHI CHÚ":""},
-      {"STT":24,"HỌ VÀ TÊN":"RANA MD SOHEL","NĂM SINH":"1995-01-10","SỐ HỘ CHIẾU":"A17605827","NGÀY CẤP HỘ CHIẾU":"2025-01-19","NGÀY HẾT HẠN HỘ CHIẾU":"2035-01-18","CẤP MỚI":"","CẤP LẠI":"","GIA HẠN":"","SỐ GPLĐ":"","NGÀY CẤP GPLĐ":"","NGÀY HẾT HẠN GPLĐ":"","SỐ THẺ TRC":"","NGÀY CẤP TRC":"","NGÀY HẾT HẠN TRC":"2026-12-03","VỊ TRÍ CÔNG VIỆC":"Lao động kỹ thuật","CHỨC DANH CÔNG VIỆC":"LĐKT -815","QUỐC TỊCH":"Bangladesh","GHI CHÚ":""}
-    ];
+    const STORAGE_KEY_DATA = "hr_foreign_docs_records_v1";
+    const STORAGE_KEY_SETTINGS = "hr_foreign_docs_settings_v1";
+    const STORAGE_KEY_LANG = "hr_foreign_docs_lang_v1";
 
-    // Ready-to-copy Google Apps Script code for user's personal Google Sheet
-    const APPS_SCRIPT_TEMPLATE = `function doPost(e) {
-  try {
-    var payload = JSON.parse(e.postData.contents);
-    var headers = payload.headers;
-    var rows = payload.rows;
-
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheetByName("Sheet1") || ss.getSheets()[0];
-
-    sheet.clearContents();
-    sheet.clearFormats();
-
-    var allData = [headers].concat(rows);
-    var range = sheet.getRange(1, 1, allData.length, headers.length);
-
-    // Giữ định dạng văn bản cho cột Số Hộ chiếu (4), Số GPLĐ (10), Số TRC (13)
-    var textCols = [4, 10, 13];
-    textCols.forEach(function(colIdx) {
-      sheet.getRange(1, colIdx, allData.length, 1).setNumberFormat("@");
-    });
-
-    range.setValues(allData);
-
-    // Định dạng dòng tiêu đề
-    sheet.getRange(1, 1, 1, headers.length)
-      .setFontWeight("bold")
-      .setBackground("#8B1D24")
-      .setFontColor("#FFFFFF");
-    sheet.setFrozenRows(1);
-
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: "success", count: rows.length }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ status: "error", message: err.toString() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}
-
-function doGet() {
-  return ContentService
-    .createTextOutput(JSON.stringify({ status: "ready", message: "HR Foreign Docs API Active" }))
-    .setMimeType(ContentService.MimeType.JSON);
-}`;
-
-    // =========================================================================
-    // 2. BILINGUAL DICTIONARY (VIETNAMESE / KOREAN / BILINGUAL)
-    // =========================================================================
-    const I18N = {
-      appTitle: { vi: "Quản Lý Hộ Chiếu, GPLĐ & TRC", ko: "외국인 여권·노동허가·TRC 관리", both: "Quản Lý Hộ Chiếu, GPLĐ & TRC | 외국인 체류·노동허가 관리" },
-      lastUpdatedLabel: { vi: "Cập nhật gần nhất:", ko: "최근 업데이트:", both: "Cập nhật gần nhất / 최근 업데이트:" },
-      btnShareLink: { vi: "Sao chép link Share (Chỉ xem)", ko: "공유 링크 복사 (읽기 전용)", both: "Sao chép link Share / 공유 링크 복사" },
-      btnRefreshSheet: { vi: "Tải mới từ Sheet", ko: "시트 새로고침", both: "Tải mới từ Sheet / 시트 새로고침" },
-      viewBannerText: {
-        vi: "Bạn đang ở <strong>Chế độ Chỉ xem (Báo cáo chia sẻ)</strong>. Dữ liệu gốc được bảo vệ an toàn.",
-        ko: "현재 <strong>읽기 전용 공유 모드</strong>입니다. 원본 데이터는 안전하게 보호됩니다.",
-        both: "Bạn đang ở <strong>Chế độ Chỉ xem (Báo cáo chia sẻ)</strong>. Dữ liệu gốc được bảo vệ an toàn. | <strong>읽기 전용 공유 모드</strong>입니다."
-      },
-      btnAddNew: { vi: "Thêm mới", ko: "신규 등록", both: "Thêm mới / 신규 등록" },
-      btnImportExcel: { vi: "Nhập Excel", ko: "엑셀 가져오기", both: "Nhập Excel / 엑셀 가져오기" },
-      btnExportExcel: { vi: "Xuất Excel", ko: "엑셀 내보내기", both: "Xuất Excel / 엑셀 내보내기" },
-      btnPushSheet: { vi: "Lưu lên Google Sheet của bạn", ko: "내 구글 시트에 저장", both: "Lưu lên Google Sheet của bạn / 내 구글 시트에 저장" },
-      chkAutoPush: { vi: "Tự đẩy lên Sheet khi Xuất Excel", ko: "엑셀 저장 시 시트 자동 동기화", both: "Tự đẩy lên Sheet khi Xuất Excel / 엑셀 저장 시 자동 동기화" },
-      btnSheetSettings: { vi: "Cài đặt Google Sheet", ko: "구글 시트 설정", both: "Cài đặt Google Sheet / 구글 시트 설정" },
-      btnResetData: { vi: "Khôi phục gốc", ko: "초기화", both: "Khôi phục gốc / 초기화" },
-      kpiTotal: { vi: "Tổng nhân sự", ko: "전체 인원", both: "Tổng nhân sự / 전체 인원" },
-      kpiTotalSub: { vi: "Tất cả hồ sơ đang theo dõi", ko: "전체 관리 대상", both: "Tất cả hồ sơ đang theo dõi / 전체 관리 대상" },
-      kpiUrgent: { vi: "Khẩn / Đã hết hạn", ko: "긴급 / 만료", both: "Khẩn / Đã hết hạn | 긴급 / 만료" },
-      kpiUrgentSub: { vi: "≤ 30 ngày hoặc quá hạn", ko: "30일 이하 또는 만료", both: "≤ 30 ngày hoặc quá hạn / 30일 이하·만료" },
-      kpiWarning: { vi: "Sắp hết hạn", ko: "만료 임박", both: "Sắp hết hạn / 만료 임박" },
-      kpiWarningSub: { vi: "Còn 31 – 90 ngày", ko: "잔여 31~90일", both: "Còn 31 – 90 ngày / 잔여 31~90일" },
-      kpiNormal: { vi: "Bình thường", ko: "정상", both: "Bình thường / 정상" },
-      kpiNormalSub: { vi: "Còn trên 90 ngày", ko: "잔여 90일 초과", both: "Còn trên 90 ngày / 잔여 90일 초과" },
-      chartCountryTitle: { vi: "Số lượng nhân sự theo Quốc gia", ko: "국적별 인원 현황", both: "Số lượng nhân sự theo Quốc gia | 국적별 인원 현황" },
-      chartClickHint: { vi: "Bấm vào từng cột để lọc danh sách bên dưới", ko: "막대를 클릭하여 아래 목록 필터링", both: "Bấm vào từng cột để lọc danh sách bên dưới / 막대 클릭 시 필터링" },
-      chartLaborTitle: { vi: "Cơ cấu theo Loại lao động", ko: "근로 유형별 현황", both: "Cơ cấu theo Loại lao động | 근로 유형별 현황" },
-      chartSliceHint: { vi: "Bấm vào từng nhóm để lọc danh sách bên dưới", ko: "항목을 클릭하여 아래 목록 필터링", both: "Bấm vào từng nhóm để lọc danh sách bên dưới / 항목 클릭 시 필터링" },
-      optAllStatus: { vi: "Tất cả trạng thái", ko: "전체 상태", both: "Tất cả trạng thái / 전체 상태" },
-      optUrgent: { vi: "Khẩn / Đã hết hạn", ko: "긴급 / 만료", both: "Khẩn / Đã hết hạn (긴급/만료)" },
-      optWarning: { vi: "Sắp hết hạn", ko: "만료 임박", both: "Sắp hết hạn (만료 임박)" },
-      optNormal: { vi: "Bình thường", ko: "정상", both: "Bình thường (정상)" },
-      optAllCountry: { vi: "Tất cả quốc gia", ko: "전체 국적", both: "Tất cả quốc gia / 전체 국적" },
-      optAllLabor: { vi: "Tất cả loại lao động", ko: "전체 근로 유형", both: "Tất cả loại lao động / 전체 근로 유형" },
-      laborHasWP: { vi: "Có GPLĐ", ko: "노동허가서 보유", both: "Có GPLĐ (노동허가서 보유)" },
-      laborExemptWP: { vi: "Miễn GPLĐ", ko: "노동허가서 면제", both: "Miễn GPLĐ (노동허가서 면제)" },
-      laborDependent: { vi: "Phụ thuộc", ko: "동반가족", both: "Phụ thuộc (동반가족)" },
-      laborUnclassified: { vi: "Chưa phân loại", ko: "미분류", both: "Chưa phân loại (미분류)" },
-      btnClearFilter: { vi: "Xóa bộ lọc", ko: "필터 초기화", both: "Xóa bộ lọc / 필터 초기화" },
-      showingText: { vi: "Hiển thị:", ko: "표시 중:", both: "Hiển thị / 표시 중:" },
-      personUnit: { vi: "nhân sự", ko: "명", both: "nhân sự / 명" },
-      legendUrgent: { vi: "≤30 ngày / Quá hạn", ko: "30일 이하/만료", both: "≤30 ngày / 긴급" },
-      legendWarning: { vi: "31–90 ngày", ko: "31~90일", both: "31–90 ngày / 임박" },
-      legendNormal: { vi: ">90 ngày", ko: "90일 초과", both: ">90 ngày / 정상" },
-      btnCancel: { vi: "Hủy", ko: "취소", both: "Hủy / 취소" },
-      btnSave: { vi: "Lưu thông tin", ko: "저장", both: "Lưu thông tin / 저장" },
-      btnClose: { vi: "Đóng", ko: "닫기", both: "Đóng / 닫기" },
-      btnSaveSettings: { vi: "Lưu cài đặt", ko: "설정 저장", both: "Lưu cài đặt / 설정 저장" },
-      btnConfirm: { vi: "Xác nhận", ko: "확인", both: "Xác nhận / 확인" },
-      btnCopyCode: { vi: "Sao chép mã", ko: "코드 복사", both: "Sao chép mã / 코드 복사" },
-      sheetModalTitle: { vi: "Cài đặt Google Sheet cá nhân", ko: "개인 구글 시트 연동 설정", both: "Cài đặt Google Sheet cá nhân | 개인 구글 시트 연동 설정" },
-      footerText: {
-        vi: "Hệ thống Quản lý Hộ chiếu, GPLĐ & Thẻ tạm trú (TRC) — Tự động sao lưu & Đồng bộ Google Sheets",
-        ko: "외국인 여권·노동허가서·임시거주증(TRC) 만료 관리 대시보드 — 자동 저장 및 구글 시트 연동",
-        both: "Hệ thống Quản lý Hộ chiếu, GPLĐ & Thẻ tạm trú (TRC) — Tự động sao lưu & Đồng bộ Google Sheets | 외국인 서류 만료 관리 대시보드"
-      }
-    };
-
-    // =========================================================================
-    // 3. APPLICATION STATE
-    // =========================================================================
     let records = [];
-    let currentLang = localStorage.getItem(STORAGE_KEYS.LANG) || 'both';
-    let isLockedViewMode = false; // True when URL has ?mode=view
-    let isViewMode = false;       // Active view state
+    let currentLang = localStorage.getItem(STORAGE_KEY_LANG) || "bi";
+    let isViewOnly = false;
+    let viewCsvUrl = "";
     let countryChartInstance = null;
     let laborChartInstance = null;
-    let pendingConfirmAction = null;
-
-    // Register Chart.js DataLabels plugin
-    Chart.register(ChartDataLabels);
 
     // =========================================================================
-    // 4. DATE & STATUS HELPERS
+    // 2. I18N DICTIONARY (VIETNAMESE - KOREAN - BILINGUAL)
     // =========================================================================
-    function getTodayMidnight() {
-      const now = new Date();
-      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const I18N = {
+      appTitle: {
+        vi: "Quản Lý Hộ Chiếu, GPLĐ & Thẻ Tạm Trú (TRC)",
+        ko: "여권 · 노동허가서(GPLĐ) · 임시거주증(TRC) 관리",
+        bi: "Quản Lý Hộ Chiếu, GPLĐ & TRC | 여권 · 노동허가서 · 임시거주증"
+      },
+      viewOnlyMode: {
+        vi: "Chế độ Chỉ xem (Read-only)",
+        ko: "읽기 전용 모드 (Read-only)",
+        bi: "Chỉ xem (읽기 전용)"
+      },
+      btnAdd: { vi: "Thêm mới", ko: "신규 추가", bi: "Thêm | 추가" },
+      btnImportExcel: { vi: "Nhập Excel", ko: "엑셀 가져오기", bi: "Nhập Excel | 엑셀" },
+      btnExportExcel: { vi: "Xuất Excel", ko: "엑셀 내보내기", bi: "Xuất Excel | 내보내기" },
+      btnPushGS: { vi: "Lưu Google Sheet", ko: "구글 시트 저장", bi: "Lưu Sheet | 시트 저장" },
+      btnSettings: { vi: "Cài đặt", ko: "설정", bi: "Cài đặt | 설정" },
+      btnShare: { vi: "Copy Link Share", ko: "공유 링크 복사", bi: "Link Share | 공유" },
+      btnRefresh: { vi: "Tải lại dữ liệu", ko: "새로고침", bi: "Tải lại | 새로고침" },
+      kpiTotal: { vi: "Tổng nhân sự", ko: "총 인원", bi: "Tổng nhân sự | 총 인원" },
+      kpiUrgent: { vi: "Khẩn / Quá hạn (≤30 ngày)", ko: "긴급 / 만료 (≤30일)", bi: "Khẩn / Quá hạn | 긴급/만료 (≤30d)" },
+      kpiWarning: { vi: "Sắp hết hạn (31–90 ngày)", ko: "만료 임박 (31–90일)", bi: "Sắp hết hạn | 만료 임박 (31–90d)" },
+      kpiNormal: { vi: "Bình thường (>90 ngày)", ko: "정상 (>90일)", bi: "Bình thường | 정상 (>90d)" },
+      clickToFilter: { vi: "Click để lọc danh sách", ko: "클릭하여 필터링", bi: "Click để lọc | 클릭 필터" },
+      kpiUrgentSub: { vi: "Cần xử lý ngay", ko: "즉시 처리 필요", bi: "Cần xử lý ngay | 즉시 처리" },
+      kpiWarningSub: { vi: "Chuẩn bị hồ sơ gia hạn", ko: "연장 서류 준비", bi: "Chuẩn bị gia hạn | 연장 준비" },
+      kpiNormalSub: { vi: "Còn hạn an toàn", ko: "유효기간 안전", bi: "An toàn | 안전" },
+      chartCountryTitle: { vi: "Nhân sự theo Quốc gia", ko: "국적별 인원 현황", bi: "Theo Quốc gia | 국적별 인원 현황" },
+      chartLaborTitle: { vi: "Cơ cấu theo Loại lao động", ko: "근로 유형별 현황", bi: "Loại lao động | 근로 유형별 현황" },
+      chartClickHint: { vi: "Click cột để lọc", ko: "막대 클릭 시 필터", bi: "Click cột để lọc | 클릭 필터" },
+      chartClickHint2: { vi: "Click mảnh để lọc", ko: "항목 클릭 시 필터", bi: "Click mảnh để lọc | 클릭 필터" },
+      optAllStatus: { vi: "Tất cả trạng thái", ko: "전체 상태", bi: "Tất cả trạng thái | 전체 상태" },
+      optUrgent: { vi: "Khẩn / Quá hạn (≤30d)", ko: "긴급 / 만료 (≤30일)", bi: "Khẩn / Quá hạn (≤30d)" },
+      optWarning: { vi: "Sắp hết hạn (31-90d)", ko: "만료 임박 (31-90일)", bi: "Sắp hết hạn (31-90d)" },
+      optNormal: { vi: "Bình thường (>90d)", ko: "정상 (>90일)", bi: "Bình thường (>90d)" },
+      optAllCountry: { vi: "Tất cả quốc tịch", ko: "전체 국적", bi: "Tất cả quốc tịch | 전체 국적" },
+      optAllLabor: { vi: "Tất cả loại lao động", ko: "전체 근로 유형", bi: "Tất cả loại LĐ | 전체 유형" },
+      laborHasWP: { vi: "Có GPLĐ", ko: "노동허가서 보유", bi: "Có GPLĐ | 허가서 보유" },
+      laborExemptWP: { vi: "Miễn GPLĐ", ko: "노동허가서 면제", bi: "Miễn GPLĐ | 허가서 면제" },
+      laborDependent: { vi: "Phụ thuộc", ko: "동반가족", bi: "Phụ thuộc | 동반가족" },
+      laborUnclassified: { vi: "Chưa phân loại", ko: "미분류", bi: "Chưa phân loại | 미분류" },
+      btnResetFilter: { vi: "Xóa lọc", ko: "초기화", bi: "Xóa lọc | 초기화" },
+      btnBackupJson: { vi: "Sao lưu JSON", ko: "JSON 백업", bi: "Sao lưu JSON" },
+      btnRestoreJson: { vi: "Khôi phục JSON", ko: "JSON 복원", bi: "Khôi phục JSON" },
+      btnDemo: { vi: "Dữ liệu mẫu", ko: "샘플 데이터", bi: "Dữ liệu mẫu | 샘플" },
+      emptyTitle: { vi: "Chưa có dữ liệu nhân sự", ko: "등록된 인원 데이터가 없습니다", bi: "Chưa có dữ liệu | 데이터 없음" },
+      emptyDesc: { vi: "Bấm \"Thêm mới\", \"Nhập Excel\", hoặc cấu hình Google Sheet để bắt đầu.", ko: "\"신규 추가\", \"엑셀 가져오기\" 또는 구글 시트를 연결하세요.", bi: "Bấm Thêm mới hoặc Nhập Excel để bắt đầu." }
+    };
+
+    function t(key) {
+      return (I18N[key] && I18N[key][currentLang]) || (I18N[key] && I18N[key].vi) || key;
     }
 
-    /**
-     * Normalize various date inputs (YYYY-MM-DD, DD/MM/YYYY, Excel serial, Date object) -> YYYY-MM-DD
-     */
+    function setLang(lang) {
+      currentLang = lang;
+      localStorage.setItem(STORAGE_KEY_LANG, lang);
+      ["bi", "vi", "ko"].forEach(l => {
+        const btn = document.getElementById("lang-" + l);
+        if (l === lang) {
+          btn.classList.add("bg-white", "text-[#8B1D24]", "font-bold");
+          btn.classList.remove("text-white/80");
+        } else {
+          btn.classList.remove("bg-white", "text-[#8B1D24]", "font-bold");
+          btn.classList.add("text-white/80");
+        }
+      });
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (I18N[k]) el.textContent = t(k);
+      });
+      renderAll();
+    }
+
+    // =========================================================================
+    // 3. DATA CLEANING & DATE UTILITIES
+    // =========================================================================
+    function cleanText(val) {
+      if (val === null || val === undefined) return "";
+      return String(val).replace(/[\r\n]+/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    // Parse DD/MM/YYYY, YYYY-MM-DD, or Excel serial number -> YYYY-MM-DD
     function normalizeDateToISO(val) {
-      if (val === null || val === undefined || val === '') return '';
-
-      // Excel serial number
-      if (typeof val === 'number' && val > 10000 && val < 90000) {
+      if (val === null || val === undefined || val === "") return "";
+      if (typeof val === "number" && val > 10000 && val < 100000) {
+        // Excel serial date (epoch 1899-12-30)
         const utcDays = Math.floor(val - 25569);
-        const dateObj = new Date(utcDays * 86400 * 1000);
-        const y = dateObj.getUTCFullYear();
-        const m = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
-        const d = String(dateObj.getUTCDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
+        const d = new Date(utcDays * 86400 * 1000);
+        if (!isNaN(d.getTime())) {
+          return d.toISOString().slice(0, 10);
+        }
       }
-
       if (val instanceof Date && !isNaN(val.getTime())) {
         const y = val.getFullYear();
-        const m = String(val.getMonth() + 1).padStart(2, '0');
-        const d = String(val.getDate()).padStart(2, '0');
+        const m = String(val.getMonth() + 1).padStart(2, "0");
+        const d = String(val.getDate()).padStart(2, "0");
         return `${y}-${m}-${d}`;
       }
-
-      const s = String(val).trim();
-      if (!s) return '';
-
-      // Already YYYY-MM-DD
-      const isoMatch = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+      const str = cleanText(val);
+      if (!str) return "";
+      // YYYY-MM-DD
+      const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
       if (isoMatch) {
-        return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
+        return `${isoMatch[1]}-${isoMatch[2].padStart(2, "0")}-${isoMatch[3].padStart(2, "0")}`;
       }
-
       // DD/MM/YYYY or DD-MM-YYYY
-      const dmyMatch = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      const dmyMatch = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
       if (dmyMatch) {
-        return `${dmyMatch[3]}-${dmyMatch[2].padStart(2, '0')}-${dmyMatch[1].padStart(2, '0')}`;
+        return `${dmyMatch[3]}-${dmyMatch[2].padStart(2, "0")}-${dmyMatch[1].padStart(2, "0")}`;
       }
-
-      return '';
+      return "";
     }
 
-    /**
-     * Convert YYYY-MM-DD -> DD/MM/YYYY for UI display & Excel export
-     */
-    function formatISOToDMY(isoStr) {
-      if (!isoStr) return '';
-      const clean = normalizeDateToISO(isoStr);
-      if (!clean) return String(isoStr);
-      const [y, m, d] = clean.split('-');
-      return `${d}/${m}/${y}`;
+    function formatISOToDMY(iso) {
+      if (!iso) return "";
+      const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return iso;
+      return `${m[3]}/${m[2]}/${m[1]}`;
     }
 
-    /**
-     * Calculate remaining days from today to expiry ISO date
-     */
-    function calcDaysRemaining(isoDate) {
+    function daysRemaining(isoDate) {
       if (!isoDate) return null;
-      const clean = normalizeDateToISO(isoDate);
-      if (!clean) return null;
-      const [y, m, d] = clean.split('-').map(Number);
-      const target = new Date(y, m - 1, d);
-      const today = getTodayMidnight();
+      const m = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return null;
+      const target = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       return Math.round((target - today) / (1000 * 60 * 60 * 24));
     }
 
-    function getDocSeverity(days) {
-      if (days === null) return 'none';
-      if (days <= 30) return 'urgent';
-      if (days <= 90) return 'warning';
-      return 'normal';
+    function getDocAlertLevel(isoDate) {
+      const days = daysRemaining(isoDate);
+      if (days === null) return { level: "NONE", days: null };
+      if (days <= 30) return { level: "URGENT", days };
+      if (days <= 90) return { level: "WARNING", days };
+      return { level: "NORMAL", days };
     }
 
-    /**
-     * Compute overall status of a person based on worst expiry among Passport, GPLĐ, TRC
-     */
-    function getPersonStatus(rec) {
-      const daysList = [
-        calcDaysRemaining(rec["NGÀY HẾT HẠN HỘ CHIẾU"]),
-        calcDaysRemaining(rec["NGÀY HẾT HẠN GPLĐ"]),
-        calcDaysRemaining(rec["NGÀY HẾT HẠN TRC"])
-      ].filter(d => d !== null);
-
-      if (daysList.length === 0) return { status: 'normal', minDays: null };
-      const minDays = Math.min(...daysList);
-      return { status: getDocSeverity(minDays), minDays };
+    function getRecordStatus(rec) {
+      const levels = [
+        getDocAlertLevel(rec["NGÀY HẾT HẠN HỘ CHIẾU"]).level,
+        getDocAlertLevel(rec["NGÀY HẾT HẠN GPLĐ"]).level,
+        getDocAlertLevel(rec["NGÀY HẾT HẠN TRC"]).level
+      ];
+      if (levels.includes("URGENT")) return "URGENT";
+      if (levels.includes("WARNING")) return "WARNING";
+      return "NORMAL";
     }
 
-    /**
-     * Automatically classify labor type from original columns without modifying source data
-     */
     function getLaborType(rec) {
-      const note = String(rec["GHI CHÚ"] || '').toLowerCase();
-      const wpNo = String(rec["SỐ GPLĐ"] || '').trim();
-      if (note.includes('phụ thuộc')) return 'Phụ thuộc';
-      if (note.includes('miễn')) return 'Miễn GPLĐ';
-      if (wpNo !== '') return 'Có GPLĐ';
-      return 'Chưa phân loại';
+      const note = (rec["GHI CHÚ"] || "").toLowerCase();
+      if (note.includes("phụ thuộc")) return "DEPENDENT";
+      if (note.includes("miễn")) return "EXEMPT_WP";
+      if (cleanText(rec["SỐ GPLĐ"]) !== "") return "HAS_WP";
+      return "UNCLASSIFIED";
     }
 
-    function getLaborLabel(type) {
-      const map = {
-        'Có GPLĐ': { vi: 'Có GPLĐ', ko: '노동허가서 보유', both: 'Có GPLĐ / 허가보유' },
-        'Miễn GPLĐ': { vi: 'Miễn GPLĐ', ko: '노동허가서 면제', both: 'Miễn GPLĐ / 면제' },
-        'Phụ thuộc': { vi: 'Phụ thuộc', ko: '동반가족', both: 'Phụ thuộc / 동반가족' },
-        'Chưa phân loại': { vi: 'Chưa phân loại', ko: '미분류', both: 'Chưa phân loại / 미분류' }
-      };
-      return (map[type] && map[type][currentLang]) || type;
-    }
-
-    function getStatusLabel(status) {
-      const map = {
-        urgent: { vi: 'Khẩn / Hết hạn', ko: '긴급 / 만료', both: 'Khẩn / 긴급' },
-        warning: { vi: 'Sắp hết hạn', ko: '만료 임박', both: 'Sắp hết hạn / 임박' },
-        normal: { vi: 'Bình thường', ko: '정상', both: 'Bình thường / 정상' }
-      };
-      return (map[status] && map[status][currentLang]) || status;
+    function laborTypeLabel(type) {
+      if (type === "DEPENDENT") return t("laborDependent");
+      if (type === "EXEMPT_WP") return t("laborExemptWP");
+      if (type === "HAS_WP") return t("laborHasWP");
+      return t("laborUnclassified");
     }
 
     // =========================================================================
-    // 5. DATA PERSISTENCE (LOCALSTORAGE & GOOGLE SHEETS CSV)
+    // 4. STORAGE (SINGLE SOURCE OF TRUTH + LOCALSTORAGE PERSISTENCE)
     // =========================================================================
-    function saveStateToLocal(customTimestampText = null) {
+    function persistRecords(sourceLabel = "Đã lưu cục bộ") {
+      // Normalize STT if missing
+      records.forEach((r, idx) => {
+        if (!r["STT"]) r["STT"] = idx + 1;
+      });
       try {
-        localStorage.setItem(STORAGE_KEYS.DATA, JSON.stringify(records));
-        const nowStr = customTimestampText || new Date().toLocaleString('vi-VN', {
-          day: '2-digit', month: '2-digit', year: 'numeric',
-          hour: '2-digit', minute: '2-digit'
-        });
-        localStorage.setItem(STORAGE_KEYS.UPDATED_AT, nowStr);
-        document.getElementById('lastUpdatedText').textContent = nowStr;
-      } catch (e) {
-        console.error('LocalStorage error:', e);
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(records));
+        const timeStr = new Date().toLocaleTimeString("vi-VN", { hour12: false });
+        updateSaveStatus(`${sourceLabel} (${timeStr})`, "emerald");
+        return true;
+      } catch (err) {
+        console.error("LocalStorage error:", err);
+        updateSaveStatus("Lỗi lưu trình duyệt!", "rose");
+        showToast("Không thể lưu vào trình duyệt: " + err.message, "error");
+        return false;
       }
     }
 
-    function loadInitialData() {
-      const params = new URLSearchParams(window.location.search);
-      const modeParam = params.get('mode');
-      const csvParam = params.get('csv');
-
-      if (modeParam === 'view') {
-        isLockedViewMode = true;
-        isViewMode = true;
-      }
-
-      if (csvParam) {
-        // Save temporary CSV URL for this view session
-        window.__urlCsvOverride = decodeURIComponent(csvParam);
-      }
-
-      // Load local records first for instant display
+    function loadPersistedRecords() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEYS.DATA);
-        if (saved && !isLockedViewMode) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
+        const raw = localStorage.getItem(STORAGE_KEY_DATA);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
             records = parsed;
-          } else {
-            records = JSON.parse(JSON.stringify(DEFAULT_DATA));
+            updateSaveStatus(`Đã tải ${records.length} dòng từ bộ nhớ`, "emerald");
           }
-        } else {
-          records = JSON.parse(JSON.stringify(DEFAULT_DATA));
         }
       } catch (e) {
-        records = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        console.error(e);
+      }
+    }
+
+    function updateSaveStatus(text, color = "emerald") {
+      const badge = document.getElementById("saveStatusBadge");
+      const textEl = document.getElementById("saveStatusText");
+      const dot = badge.querySelector("span:first-child");
+      textEl.textContent = text;
+      dot.className = `w-2 h-2 rounded-full bg-${color}-400`;
+    }
+
+    function getSettings() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    // =========================================================================
+    // 5. CRUD OPERATIONS (ADD / EDIT / DELETE)
+    // =========================================================================
+    function openPersonModal(index = -1) {
+      if (isViewOnly) return;
+      document.getElementById("editIndex").value = index;
+      const form = document.getElementById("personForm");
+      form.reset();
+
+      if (index >= 0 && records[index]) {
+        const r = records[index];
+        document.getElementById("personModalTitle").textContent = "✏️ Chỉnh sửa thông tin nhân sự";
+        document.getElementById("f_stt").value = r["STT"] || index + 1;
+        document.getElementById("f_fullName").value = r["HỌ VÀ TÊN"] || "";
+        document.getElementById("f_dob").value = r["NĂM SINH"] || "";
+        document.getElementById("f_nationality").value = r["QUỐC TỊCH"] || "";
+        document.getElementById("f_jobPosition").value = r["VỊ TRÍ CÔNG VIỆC"] || "";
+        document.getElementById("f_jobTitle").value = r["CHỨC DANH CÔNG VIỆC"] || "";
+
+        document.getElementById("f_passportNo").value = r["SỐ HỘ CHIẾU"] || "";
+        document.getElementById("f_passportIssue").value = r["NGÀY CẤP HỘ CHIẾU"] || "";
+        document.getElementById("f_passportExpiry").value = r["NGÀY HẾT HẠN HỘ CHIẾU"] || "";
+
+        document.getElementById("f_capMoi").checked = cleanText(r["CẤP MỚI"]).toUpperCase() === "X";
+        document.getElementById("f_capLai").checked = cleanText(r["CẤP LẠI"]).toUpperCase() === "X";
+        document.getElementById("f_giaHan").checked = cleanText(r["GIA HẠN"]).toUpperCase() === "X";
+
+        document.getElementById("f_wpNo").value = r["SỐ GPLĐ"] || "";
+        document.getElementById("f_wpIssue").value = r["NGÀY CẤP GPLĐ"] || "";
+        document.getElementById("f_wpExpiry").value = r["NGÀY HẾT HẠN GPLĐ"] || "";
+
+        document.getElementById("f_trcNo").value = r["SỐ THẺ TRC"] || "";
+        document.getElementById("f_trcIssue").value = r["NGÀY CẤP TRC"] || "";
+        document.getElementById("f_trcExpiry").value = r["NGÀY HẾT HẠN TRC"] || "";
+
+        document.getElementById("f_note").value = r["GHI CHÚ"] || "";
+      } else {
+        document.getElementById("personModalTitle").textContent = "➕ Thêm mới nhân sự";
+        document.getElementById("f_stt").value = records.length + 1;
+      }
+      document.getElementById("personModal").classList.remove("hidden");
+    }
+
+    function closePersonModal() {
+      document.getElementById("personModal").classList.add("hidden");
+    }
+
+    function savePerson(e) {
+      e.preventDefault();
+      const idx = parseInt(document.getElementById("editIndex").value, 10);
+      const item = {
+        "STT": Number(document.getElementById("f_stt").value) || (idx >= 0 ? idx + 1 : records.length + 1),
+        "HỌ VÀ TÊN": cleanText(document.getElementById("f_fullName").value),
+        "NĂM SINH": document.getElementById("f_dob").value || "",
+        "SỐ HỘ CHIẾU": cleanText(document.getElementById("f_passportNo").value),
+        "NGÀY CẤP HỘ CHIẾU": document.getElementById("f_passportIssue").value || "",
+        "NGÀY HẾT HẠN HỘ CHIẾU": document.getElementById("f_passportExpiry").value || "",
+        "CẤP MỚI": document.getElementById("f_capMoi").checked ? "X" : "",
+        "CẤP LẠI": document.getElementById("f_capLai").checked ? "X" : "",
+        "GIA HẠN": document.getElementById("f_giaHan").checked ? "X" : "",
+        "SỐ GPLĐ": cleanText(document.getElementById("f_wpNo").value),
+        "NGÀY CẤP GPLĐ": document.getElementById("f_wpIssue").value || "",
+        "NGÀY HẾT HẠN GPLĐ": document.getElementById("f_wpExpiry").value || "",
+        "SỐ THẺ TRC": cleanText(document.getElementById("f_trcNo").value),
+        "NGÀY CẤP TRC": document.getElementById("f_trcIssue").value || "",
+        "NGÀY HẾT HẠN TRC": document.getElementById("f_trcExpiry").value || "",
+        "VỊ TRÍ CÔNG VIỆC": cleanText(document.getElementById("f_jobPosition").value),
+        "CHỨC DANH CÔNG VIỆC": cleanText(document.getElementById("f_jobTitle").value),
+        "QUỐC TỊCH": cleanText(document.getElementById("f_nationality").value),
+        "GHI CHÚ": cleanText(document.getElementById("f_note").value)
+      };
+
+      if (!item["HỌ VÀ TÊN"]) {
+        showToast("Vui lòng nhập HỌ VÀ TÊN!", "error");
+        return;
       }
 
-      const savedTime = localStorage.getItem(STORAGE_KEYS.UPDATED_AT) || '28/11/2026 (Dữ liệu chuẩn)';
-      document.getElementById('lastUpdatedText').textContent = savedTime;
+      if (idx >= 0 && idx < records.length) {
+        records[idx] = item;
+        showToast(`Đã cập nhật "${item["HỌ VÀ TÊN"]}" và lưu cục bộ!`, "success");
+      } else {
+        records.push(item);
+        showToast(`Đã thêm "${item["HỌ VÀ TÊN"]}" và lưu cục bộ!`, "success");
+      }
 
-      // Load Sheet settings into inputs
-      document.getElementById('inputWebAppUrl').value = localStorage.getItem(STORAGE_KEYS.WEBAPP_URL) || '';
-      document.getElementById('inputCsvUrl').value = window.__urlCsvOverride || localStorage.getItem(STORAGE_KEYS.CSV_URL) || '';
-      document.getElementById('autoPushOnExport').checked = localStorage.getItem(STORAGE_KEYS.AUTO_PUSH) === 'true';
-      document.getElementById('appsScriptCodeBlock').textContent = APPS_SCRIPT_TEMPLATE;
-
-      updateSheetConnectionUI();
-      applyModeUI();
-      setLanguage(currentLang, false);
+      persistRecords("Đã lưu chỉnh sửa");
+      closePersonModal();
       renderAll();
-
-      // If a CSV URL is provided via URL param (Share link), auto-fetch latest read-only data
-      const activeCsvUrl = getActiveCsvUrl();
-      if (activeCsvUrl && isLockedViewMode) {
-        loadFromGoogleSheetCSV(false);
-      }
     }
 
-    function getActiveCsvUrl() {
-      return window.__urlCsvOverride || localStorage.getItem(STORAGE_KEYS.CSV_URL) || '';
-    }
-
-    function updateSheetConnectionUI() {
-      const webAppUrl = localStorage.getItem(STORAGE_KEYS.WEBAPP_URL) || '';
-      const csvUrl = getActiveCsvUrl();
-      const dot = document.getElementById('sheetStatusDot');
-      if (dot) {
-        dot.className = webAppUrl
-          ? 'w-2 h-2 rounded-full bg-emerald-500'
-          : 'w-2 h-2 rounded-full bg-gray-400';
-      }
-      const refreshBtn = document.getElementById('refreshCsvBtn');
-      if (refreshBtn) {
-        if (csvUrl) refreshBtn.classList.remove('hidden');
-        else refreshBtn.classList.add('hidden');
-      }
-      const csvBadge = document.getElementById('csvSourceBadge');
-      if (csvBadge) {
-        csvBadge.textContent = csvUrl
-          ? 'Nguồn: Google Sheet trực tuyến (Read-only)'
-          : 'Nguồn: Dữ liệu nhúng (Offline)';
-      }
+    function deletePerson(index) {
+      if (isViewOnly) return;
+      const name = records[index]?.["HỌ VÀ TÊN"] || "nhân sự này";
+      if (!confirm(`Bạn có chắc muốn xóa "${name}"?`)) return;
+      records.splice(index, 1);
+      records.forEach((r, i) => r["STT"] = i + 1);
+      persistRecords("Đã xóa & lưu");
+      renderAll();
+      showToast(`Đã xóa "${name}"`, "info");
     }
 
     // =========================================================================
-    // 6. MODE SWITCHING (ADMIN vs VIEW-ONLY SHARE MODE)
+    // 6. IMPORT / EXPORT EXCEL (19 STANDARD COLUMNS)
     // =========================================================================
-    function applyModeUI() {
-      const adminEls = document.querySelectorAll('.admin-only');
-      adminEls.forEach(el => {
-        if (isViewMode) el.classList.add('hidden');
-        else el.classList.remove('hidden');
+    const DATE_COL_SET = new Set([
+      "NĂM SINH",
+      "NGÀY CẤP HỘ CHIẾU", "NGÀY HẾT HẠN HỘ CHIẾU",
+      "NGÀY CẤP GPLĐ", "NGÀY HẾT HẠN GPLĐ",
+      "NGÀY CẤP TRC", "NGÀY HẾT HẠN TRC"
+    ]);
+
+    function mapRowToStandardRecord(rawObj, fallbackStt) {
+      // Clean keys of rawObj
+      const cleaned = {};
+      Object.keys(rawObj).forEach(k => {
+        cleaned[cleanText(k).toUpperCase()] = rawObj[k];
+      });
+      const rec = {};
+      STANDARD_HEADERS.forEach(h => {
+        const val = cleaned[h] !== undefined ? cleaned[h] : "";
+        if (h === "STT") {
+          rec[h] = Number(val) || fallbackStt;
+        } else if (DATE_COL_SET.has(h)) {
+          rec[h] = normalizeDateToISO(val);
+        } else {
+          rec[h] = cleanText(val);
+        }
+      });
+      return rec;
+    }
+
+    function mapMatrixToStandardRecords(matrix) {
+      if (!matrix || matrix.length < 2) return [];
+      const rawHeaders = matrix[0].map(h => cleanText(h).toUpperCase());
+      // Check if headers match standard names; if mangled (e.g. '?' from ANSI CSV) and >= 19 cols, fallback to positional mapping
+      const matchCount = STANDARD_HEADERS.filter(sh => rawHeaders.includes(sh)).length;
+      const usePositional = matchCount < 10 && rawHeaders.length >= STANDARD_HEADERS.length;
+
+      const out = [];
+      for (let i = 1; i < matrix.length; i++) {
+        const rowArr = matrix[i];
+        if (!rowArr || rowArr.every(c => !cleanText(c))) continue;
+        const rawObj = {};
+        if (usePositional) {
+          STANDARD_HEADERS.forEach((sh, idx) => {
+            rawObj[sh] = rowArr[idx] !== undefined ? rowArr[idx] : "";
+          });
+        } else {
+          rawHeaders.forEach((h, idx) => {
+            rawObj[h] = rowArr[idx] !== undefined ? rowArr[idx] : "";
+          });
+        }
+        const rec = mapRowToStandardRecord(rawObj, out.length + 1);
+        if (rec["HỌ VÀ TÊN"]) out.push(rec);
+      }
+      return out;
+    }
+
+    function handleImportExcel(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const isCsv = file.name.toLowerCase().endsWith(".csv");
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          let imported = [];
+          if (isCsv) {
+            // Read CSV as plain text to preserve DD/MM/YYYY dates without US-locale swapping
+            const text = String(e.target.result || "").replace(/^\uFEFF/, "");
+            const matrix = parseCSV(text);
+            imported = mapMatrixToStandardRecords(matrix);
+          } else {
+            const data = new Uint8Array(e.target.result);
+            const wb = XLSX.read(data, { type: "array", cellDates: false });
+            const sheet = wb.Sheets[wb.SheetNames[0]];
+            const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "", raw: true });
+            imported = mapMatrixToStandardRecords(matrix);
+          }
+
+          if (imported.length === 0) {
+            showToast("Không tìm thấy dữ liệu hợp lệ (cần đúng cấu trúc 19 cột)!", "error");
+            return;
+          }
+
+          records = imported;
+          persistRecords(`Đã nhập ${records.length} dòng từ ${isCsv ? "CSV" : "Excel"}`);
+          renderAll();
+          showToast(`Nhập thành công ${records.length} nhân sự!`, "success");
+        } catch (err) {
+          showToast("Lỗi đọc file: " + err.message, "error");
+        } finally {
+          event.target.value = "";
+        }
+      };
+      if (isCsv) reader.readAsText(file, "UTF-8");
+      else reader.readAsArrayBuffer(file);
+    }
+
+    function exportExcel() {
+      if (records.length === 0) {
+        showToast("Không có dữ liệu để xuất!", "warning");
+        return;
+      }
+      const aoa = [STANDARD_HEADERS];
+      records.forEach((r, idx) => {
+        aoa.push(STANDARD_HEADERS.map(h => {
+          if (h === "STT") return Number(r[h]) || idx + 1;
+          if (DATE_COL_SET.has(h)) return formatISOToDMY(r[h]);
+          return cleanText(r[h]);
+        }));
       });
 
-      const viewBanner = document.getElementById('viewOnlyBanner');
-      if (isViewMode) viewBanner.classList.remove('hidden');
-      else viewBanner.classList.add('hidden');
-
-      const toggleBtn = document.getElementById('toggleViewModeBtn');
-      if (isLockedViewMode) {
-        toggleBtn.classList.add('hidden');
-      } else {
-        toggleBtn.classList.remove('hidden');
-        document.getElementById('toggleViewModeLabel').textContent = isViewMode
-          ? (currentLang === 'ko' ? '관리자 모드로 돌아가기' : 'Quay lại Quản trị / 관리자 모드')
-          : (currentLang === 'ko' ? '공유 화면 미리보기' : 'Xem thử bản Share / 공유 화면');
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      // Lock text format (@) for Số Hộ chiếu (col 3), Số GPLĐ (col 9), Số TRC (col 12) (0-indexed)
+      const textCols = [3, 9, 12];
+      for (let r = 1; r < aoa.length; r++) {
+        textCols.forEach(c => {
+          const cellRef = XLSX.utils.encode_cell({ r, c });
+          if (ws[cellRef]) {
+            ws[cellRef].t = "s";
+            ws[cellRef].z = "@";
+          }
+        });
       }
 
-      const modeBadgeText = document.getElementById('modeBadgeText');
-      modeBadgeText.textContent = isViewMode
-        ? (currentLang === 'ko' ? '읽기 전용' : 'Chỉ xem / 읽기 전용')
-        : (currentLang === 'ko' ? '관리자' : 'Quản trị / 관리자');
-
-      renderTable();
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+      const today = new Date().toISOString().slice(0, 10);
+      XLSX.writeFile(wb, `Danh_sach_Ho_chieu_GPLD_TRC_${today}.xlsx`);
+      showToast("Đã xuất file Excel (.xlsx) chuẩn 19 cột!", "success");
     }
 
-    function togglePreviewMode() {
-      if (isLockedViewMode) return;
-      isViewMode = !isViewMode;
-      applyModeUI();
-      showToast(
-        isViewMode
-          ? 'Đang xem thử giao diện Chia sẻ (Chỉ xem) — Các nút sửa đã được ẩn.'
-          : 'Đã quay lại chế độ Quản trị (Có thể sửa & xuất dữ liệu).',
-        'info'
-      );
+    // =========================================================================
+    // 7. GOOGLE SHEET SYNC (APPS SCRIPT POST + CSV READ)
+    // =========================================================================
+    function openSettingsModal() {
+      const s = getSettings();
+      document.getElementById("s_execUrl").value = s.execUrl || "";
+      document.getElementById("s_csvUrl").value = s.csvUrl || "";
+      document.getElementById("connectionTestResult").classList.add("hidden");
+      document.getElementById("settingsModal").classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settingsModal").classList.add("hidden");
+    }
+
+    function saveSettings() {
+      const execUrl = cleanText(document.getElementById("s_execUrl").value);
+      const csvUrl = cleanText(document.getElementById("s_csvUrl").value);
+      if (execUrl && !execUrl.endsWith("/exec")) {
+        showToast("Cảnh báo: Link Apps Script nên kết thúc bằng /exec!", "warning");
+      }
+      localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify({ execUrl, csvUrl }));
+      closeSettingsModal();
+      showToast("Đã lưu cài đặt Google Sheet!", "success");
+    }
+
+    async function testExecConnection() {
+      const execUrl = cleanText(document.getElementById("s_execUrl").value);
+      const box = document.getElementById("connectionTestResult");
+      box.classList.remove("hidden", "bg-emerald-50", "text-emerald-800", "bg-rose-50", "text-rose-800");
+      if (!execUrl || !execUrl.endsWith("/exec")) {
+        box.className = "p-2.5 rounded-lg text-xs bg-rose-50 text-rose-800";
+        box.textContent = "❌ Link phải bắt đầu bằng https://script.google.com/macros/s/... và kết thúc bằng /exec";
+        return;
+      }
+      box.className = "p-2.5 rounded-lg text-xs bg-slate-100 text-slate-700";
+      box.textContent = "⏳ Đang kiểm tra kết nối tới Apps Script...";
+      try {
+        const res = await fetch(execUrl, { method: "GET", redirect: "follow" });
+        const text = await res.text();
+        if (text.includes("ready") || text.includes("HR Foreign Docs")) {
+          box.className = "p-2.5 rounded-lg text-xs bg-emerald-50 text-emerald-800";
+          box.textContent = "✅ Kết nối thành công! Apps Script đã sẵn sàng nhận dữ liệu.";
+        } else {
+          box.className = "p-2.5 rounded-lg text-xs bg-rose-50 text-rose-800";
+          box.textContent = "⚠️ Google trả về phản hồi lạ (có thể chưa chọn Who has access: Anyone khi Deploy).";
+        }
+      } catch (err) {
+        box.className = "p-2.5 rounded-lg text-xs bg-rose-50 text-rose-800";
+        box.textContent = "❌ Lỗi kết nối / CORS: Hãy kiểm tra lại quyền Deploy (Anyone) hoặc mở link /exec trong tab ẩn danh để test.";
+      }
+    }
+
+    async function pushToGoogleSheet() {
+      const s = getSettings();
+      if (!s.execUrl) {
+        showToast("Chưa cài đặt link Apps Script (/exec)! Đang mở Cài đặt...", "warning");
+        openSettingsModal();
+        return;
+      }
+      if (!s.execUrl.endsWith("/exec")) {
+        showToast("Link Apps Script không hợp lệ (phải kết thúc bằng /exec).", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btnPushGS");
+      const origHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = "⏳ Đang lưu...";
+
+      const rows = records.map((r, idx) => STANDARD_HEADERS.map(h => {
+        if (h === "STT") return Number(r[h]) || idx + 1;
+        if (DATE_COL_SET.has(h)) return formatISOToDMY(r[h]);
+        return cleanText(r[h]);
+      }));
+
+      try {
+        // Use text/plain;charset=utf-8 to avoid CORS preflight OPTIONS request on Google Apps Script
+        const response = await fetch(s.execUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ headers: STANDARD_HEADERS, rows }),
+          redirect: "follow"
+        });
+
+        const text = await response.text();
+        let json;
+        try {
+          json = JSON.parse(text);
+        } catch {
+          throw new Error("Google trả về trang HTML (thường do chưa chọn 'Who has access: Anyone' khi Deploy).");
+        }
+
+        if (json.status === "success") {
+          persistRecords("Đã đồng bộ Google Sheet");
+          showToast(`☁️ Đã lưu ${json.count} dòng lên Google Sheet thành công!`, "success");
+        } else {
+          throw new Error(json.message || "Lỗi không xác định từ Apps Script");
+        }
+      } catch (err) {
+        console.error("Push GS Error:", err);
+        showToast("❌ Không đẩy được lên Google Sheet: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origHtml;
+      }
+    }
+
+    // RFC-4180 CSV Parser
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let cur = "";
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cur += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cur += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(cur);
+            cur = "";
+          } else if (ch === "\r" && next === "\n") {
+            row.push(cur);
+            rows.push(row);
+            row = [];
+            cur = "";
+            i++;
+          } else if (ch === "\n" || ch === "\r") {
+            row.push(cur);
+            rows.push(row);
+            row = [];
+            cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+      }
+      if (cur.length > 0 || row.length > 0) {
+        row.push(cur);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    async function fetchCsvRecords(csvUrl) {
+      const bustUrl = csvUrl + (csvUrl.includes("?") ? "&" : "?") + "_t=" + Date.now();
+      const res = await fetch(bustUrl);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const text = (await res.text()).replace(/^\uFEFF/, "");
+      const matrix = parseCSV(text);
+      return mapMatrixToStandardRecords(matrix);
+    }
+
+    async function loadFromCsvUrl(showNotify = false) {
+      if (!viewCsvUrl) return;
+      try {
+        updateSaveStatus("Đang tải dữ liệu từ Google Sheet...", "amber");
+        records = await fetchCsvRecords(viewCsvUrl);
+        updateSaveStatus(`Đã tải ${records.length} dòng (Live)`, "emerald");
+        renderAll();
+        if (showNotify) showToast(`Đã cập nhật ${records.length} nhân sự mới nhất!`, "success");
+      } catch (err) {
+        updateSaveStatus("Lỗi tải dữ liệu CSV", "rose");
+        showToast("Không thể tải dữ liệu từ link CSV: " + err.message, "error");
+      }
+    }
+
+    async function pullFromCsvInEditMode() {
+      const csvUrl = cleanText(document.getElementById("s_csvUrl").value);
+      if (!csvUrl) {
+        showToast("Vui lòng nhập Link Publish CSV trước!", "warning");
+        return;
+      }
+      try {
+        const fetched = await fetchCsvRecords(csvUrl);
+        if (fetched.length === 0) {
+          showToast("File CSV trống hoặc không đúng 19 cột!", "warning");
+          return;
+        }
+        records = fetched;
+        persistRecords(`Đã đồng bộ ${records.length} dòng từ CSV`);
+        closeSettingsModal();
+        renderAll();
+        showToast(`Đã tải ${records.length} nhân sự từ Google Sheet CSV!`, "success");
+      } catch (err) {
+        showToast("Lỗi tải CSV: " + err.message, "error");
+      }
     }
 
     function copyShareLink() {
-      try {
-        const baseUrl = window.location.href.split('?')[0];
-        const csvUrl = localStorage.getItem(STORAGE_KEYS.CSV_URL) || '';
-        let shareUrl = `${baseUrl}?mode=view`;
-        if (csvUrl) {
-          shareUrl += `&csv=${encodeURIComponent(csvUrl)}`;
-        }
-        copyTextToClipboard(shareUrl);
-        showToast(
-          csvUrl
-            ? 'Đã sao chép link Chia sẻ (Chỉ xem + Tự động đọc từ Google Sheet)!'
-            : 'Đã sao chép link Chia sẻ (Chỉ xem). Mẹo: Gắn thêm link CSV trong Cài đặt Google Sheet để người xem luôn thấy dữ liệu mới nhất!',
-          'success'
-        );
-      } catch (e) {
-        showToast('Không thể tạo link chia sẻ.', 'error');
+      const s = getSettings();
+      if (!s.csvUrl) {
+        showToast("Bạn cần dán Link Publish CSV trong Cài đặt trước khi tạo Link Share!", "warning");
+        openSettingsModal();
+        return;
       }
-    }
-
-    // =========================================================================
-    // 7. LANGUAGE SWITCHING
-    // =========================================================================
-    function setLanguage(lang, reRender = true) {
-      currentLang = lang;
-      localStorage.setItem(STORAGE_KEYS.LANG, lang);
-
-      ['both', 'vi', 'ko'].forEach(k => {
-        const btn = document.getElementById(`lang-${k}`);
-        if (!btn) return;
-        if (k === lang) {
-          btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-[#8B1D24] shadow-sm';
-        } else {
-          btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-white/90 hover:bg-white/10';
-        }
+      const base = window.location.origin + window.location.pathname;
+      const shareUrl = `${base}?mode=view&csv=${encodeURIComponent(s.csvUrl)}`;
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        showToast("🔗 Đã sao chép Link Share (Chế độ Chỉ xem)!", "success");
+      }).catch(() => {
+        prompt("Sao chép đường link bên dưới:", shareUrl);
       });
+    }
 
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (I18N[key] && I18N[key][lang]) {
-          el.innerHTML = I18N[key][lang];
+    // =========================================================================
+    // 8. JSON BACKUP / RESTORE & DEMO DATA
+    // =========================================================================
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup_hr_docs_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast("Đã tải file sao lưu JSON!", "success");
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error("Định dạng JSON không hợp lệ");
+          records = parsed.map((r, i) => mapRowToStandardRecord(r, i + 1));
+          persistRecords(`Khôi phục ${records.length} dòng từ JSON`);
+          renderAll();
+          showToast(`Đã khôi phục ${records.length} nhân sự!`, "success");
+        } catch (err) {
+          showToast("Lỗi đọc file JSON: " + err.message, "error");
+        } finally {
+          event.target.value = "";
         }
-      });
+      };
+      reader.readAsText(file);
+    }
 
-      const searchInput = document.getElementById('searchInput');
-      if (searchInput) {
-        if (lang === 'vi') searchInput.placeholder = 'Tìm họ tên, số hộ chiếu, số GPLĐ, số TRC...';
-        else if (lang === 'ko') searchInput.placeholder = '성명, 여권번호, 노동허가번호, TRC 검색...';
-        else searchInput.placeholder = 'Tìm tên, số hộ chiếu, số GPLĐ, số TRC... / 이름, 여권, 허가번호 검색';
-      }
-
-      if (reRender) {
-        applyModeUI();
-        renderCharts();
-      }
+    function loadDemoData() {
+      if (records.length > 0 && !confirm("Thao tác này sẽ thay thế dữ liệu hiện tại bằng dữ liệu mẫu. Tiếp tục?")) return;
+      const addDays = (d) => {
+        const dt = new Date();
+        dt.setDate(dt.getDate() + d);
+        return dt.toISOString().slice(0, 10);
+      };
+      records = [
+        {
+          "STT": 1, "HỌ VÀ TÊN": "KIM MIN SU", "NĂM SINH": "1985-04-12",
+          "SỐ HỘ CHIẾU": "M12345678", "NGÀY CẤP HỘ CHIẾU": "2020-01-10", "NGÀY HẾT HẠN HỘ CHIẾU": addDays(400),
+          "CẤP MỚI": "X", "CẤP LẠI": "", "GIA HẠN": "",
+          "SỐ GPLĐ": "012345/2024", "NGÀY CẤP GPLĐ": "2024-02-01", "NGÀY HẾT HẠN GPLĐ": addDays(18),
+          "SỐ THẺ TRC": "AB987654", "NGÀY CẤP TRC": "2024-03-01", "NGÀY HẾT HẠN TRC": addDays(45),
+          "VỊ TRÍ CÔNG VIỆC": "Nhà quản lý", "CHỨC DANH CÔNG VIỆC": "Giám đốc sản xuất", "QUỐC TỊCH": "Hàn Quốc", "GHI CHÚ": ""
+        },
+        {
+          "STT": 2, "HỌ VÀ TÊN": "PARK JI HOON", "NĂM SINH": "1990-08-22",
+          "SỐ HỘ CHIẾU": "M87654321", "NGÀY CẤP HỘ CHIẾU": "2021-05-15", "NGÀY HẾT HẠN HỘ CHIẾU": addDays(60),
+          "CẤP MỚI": "", "CẤP LẠI": "", "GIA HẠN": "X",
+          "SỐ GPLĐ": "", "NGÀY CẤP GPLĐ": "", "NGÀY HẾT HẠN GPLĐ": addDays(220),
+          "SỐ THẺ TRC": "CD112233", "NGÀY CẤP TRC": "2024-06-10", "NGÀY HẾT HẠN TRC": addDays(220),
+          "VỊ TRÍ CÔNG VIỆC": "Chuyên gia", "CHỨC DANH CÔNG VIỆC": "Trưởng phòng kỹ thuật", "QUỐC TỊCH": "Hàn Quốc", "GHI CHÚ": "Miễn GPLĐ (di chuyển nội bộ)"
+        },
+        {
+          "STT": 3, "HỌ VÀ TÊN": "TANAKA KENJI", "NĂM SINH": "1988-11-03",
+          "SỐ HỘ CHIẾU": "TK998877", "NGÀY CẤP HỘ CHIẾU": "2022-03-20", "NGÀY HẾT HẠN HỘ CHIẾU": addDays(700),
+          "CẤP MỚI": "X", "CẤP LẠI": "", "GIA HẠN": "",
+          "SỐ GPLĐ": "098765/2024", "NGÀY CẤP GPLĐ": "2024-04-01", "NGÀY HẾT HẠN GPLĐ": addDays(310),
+          "SỐ THẺ TRC": "EF556677", "NGÀY CẤP TRC": "2024-04-15", "NGÀY HẾT HẠN TRC": addDays(310),
+          "VỊ TRÍ CÔNG VIỆC": "Lao động kỹ thuật", "CHỨC DANH CÔNG VIỆC": "Kỹ sư QA", "QUỐC TỊCH": "Nhật Bản", "GHI CHÚ": ""
+        },
+        {
+          "STT": 4, "HỌ VÀ TÊN": "LEE SOO JIN", "NĂM SINH": "1992-01-19",
+          "SỐ HỘ CHIẾU": "M55443322", "NGÀY CẤP HỘ CHIẾU": "2019-09-01", "NGÀY HẾT HẠN HỘ CHIẾU": addDays(-5),
+          "CẤP MỚI": "", "CẤP LẠI": "X", "GIA HẠN": "",
+          "SỐ GPLĐ": "", "NGÀY CẤP GPLĐ": "", "NGÀY HẾT HẠN GPLĐ": "",
+          "SỐ THẺ TRC": "GH445566", "NGÀY CẤP TRC": "2023-10-01", "NGÀY HẾT HẠN TRC": addDays(150),
+          "VỊ TRÍ CÔNG VIỆC": "", "CHỨC DANH CÔNG VIỆC": "", "QUỐC TỊCH": "Hàn Quốc", "GHI CHÚ": "Phụ thuộc (vợ ông Kim)"
+        }
+      ];
+      persistRecords("Đã nạp dữ liệu mẫu");
+      renderAll();
+      showToast("Đã nạp 4 nhân sự mẫu để kiểm thử!", "success");
     }
 
     // =========================================================================
-    // 8. RENDER KPI, CHARTS & TABLE
+    // 9. FILTERING, KPI, CHARTS & TABLE RENDERING
     // =========================================================================
-    function renderAll() {
-      populateCountryFilter();
-      renderKPIs();
-      renderCharts();
-      renderTable();
-      lucide.createIcons();
+    function filterByStatus(status) {
+      document.getElementById("statusFilter").value = status;
+      applyFilters();
     }
 
-    function populateCountryFilter() {
-      const select = document.getElementById('countryFilter');
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("statusFilter").value = "ALL";
+      document.getElementById("countryFilter").value = "ALL";
+      document.getElementById("laborFilter").value = "ALL";
+      applyFilters();
+    }
+
+    function populateCountryDropdown() {
+      const select = document.getElementById("countryFilter");
       const currentVal = select.value;
-      const countries = [...new Set(records.map(r => String(r["QUỐC TỊCH"] || '').trim()).filter(Boolean))].sort();
-      const firstOptLabel = I18N.optAllCountry[currentLang];
-      select.innerHTML = `<option value="all">${firstOptLabel}</option>` +
-        countries.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      const countries = [...new Set(records.map(r => cleanText(r["QUỐC TỊCH"])).filter(Boolean))].sort();
+      select.innerHTML = `<option value="ALL">${t("optAllCountry")}</option>` +
+        countries.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
       if (countries.includes(currentVal)) select.value = currentVal;
+    }
+
+    function getFilteredRecords() {
+      const q = cleanText(document.getElementById("searchInput").value).toLowerCase();
+      const statusF = document.getElementById("statusFilter").value;
+      const countryF = document.getElementById("countryFilter").value;
+      const laborF = document.getElementById("laborFilter").value;
+
+      return records
+        .map((rec, originalIndex) => ({ rec, originalIndex }))
+        .filter(({ rec }) => {
+          if (statusF !== "ALL" && getRecordStatus(rec) !== statusF) return false;
+          if (countryF !== "ALL" && cleanText(rec["QUỐC TỊCH"]) !== countryF) return false;
+          if (laborF !== "ALL" && getLaborType(rec) !== laborF) return false;
+          if (q) {
+            const hay = [
+              rec["HỌ VÀ TÊN"], rec["SỐ HỘ CHIẾU"], rec["SỐ GPLĐ"], rec["SỐ THẺ TRC"],
+              rec["QUỐC TỊCH"], rec["VỊ TRÍ CÔNG VIỆC"], rec["GHI CHÚ"]
+            ].join(" ").toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
     }
 
     function renderKPIs() {
       let urgent = 0, warning = 0, normal = 0;
       records.forEach(r => {
-        const { status } = getPersonStatus(r);
-        if (status === 'urgent') urgent++;
-        else if (status === 'warning') warning++;
+        const st = getRecordStatus(r);
+        if (st === "URGENT") urgent++;
+        else if (st === "WARNING") warning++;
         else normal++;
       });
+      document.getElementById("countTotal").textContent = records.length;
+      document.getElementById("countUrgent").textContent = urgent;
+      document.getElementById("countWarning").textContent = warning;
+      document.getElementById("countNormal").textContent = normal;
 
-      document.getElementById('kpiTotalVal').textContent = records.length;
-      document.getElementById('kpiUrgentVal').textContent = urgent;
-      document.getElementById('kpiWarningVal').textContent = warning;
-      document.getElementById('kpiNormalVal').textContent = normal;
-
-      // Highlight active KPI filter
-      const activeStatus = document.getElementById('statusFilter').value;
-      ['all', 'urgent', 'warning', 'normal'].forEach(st => {
-        const card = document.getElementById(`kpi-${st}`);
-        if (!card) return;
-        card.classList.remove('ring-2', 'ring-[#8B1D24]', 'bg-red-50/30');
-        if (st === activeStatus && st !== 'all') {
-          card.classList.add('ring-2', 'ring-[#8B1D24]', 'bg-red-50/30');
-        }
+      const activeStatus = document.getElementById("statusFilter").value;
+      ["ALL", "URGENT", "WARNING", "NORMAL"].forEach(st => {
+        const el = document.getElementById("kpi-" + st);
+        if (st === activeStatus) el.classList.add("ring-2", "ring-[#8B1D24]");
+        else el.classList.remove("ring-2", "ring-[#8B1D24]");
       });
     }
 
     function renderCharts() {
-      // --- Chart 1: Country Bar Chart (Sorted descending) ---
+      Chart.register(ChartDataLabels);
+
+      // 1. Country Bar Chart
       const countryCounts = {};
       records.forEach(r => {
-        const c = String(r["QUỐC TỊCH"] || 'Khác').trim() || 'Khác';
+        const c = cleanText(r["QUỐC TỊCH"]) || "Chưa rõ";
         countryCounts[c] = (countryCounts[c] || 0) + 1;
       });
       const sortedCountries = Object.entries(countryCounts).sort((a, b) => b[1] - a[1]);
-      const cLabels = sortedCountries.map(x => x[0]);
-      const cValues = sortedCountries.map(x => x[1]);
 
-      const ctxCountry = document.getElementById('countryChart').getContext('2d');
       if (countryChartInstance) countryChartInstance.destroy();
-
-      countryChartInstance = new Chart(ctxCountry, {
-        type: 'bar',
+      countryChartInstance = new Chart(document.getElementById("countryChart"), {
+        type: "bar",
         data: {
-          labels: cLabels,
+          labels: sortedCountries.map(x => x[0]),
           datasets: [{
-            label: currentLang === 'ko' ? '인원 수' : 'Số lượng nhân sự',
-            data: cValues,
-            backgroundColor: cLabels.map((_, idx) => idx === 0 ? '#8B1D24' : (idx === 1 ? '#B91C1C' : '#4B5563')),
-            borderRadius: 8,
-            maxBarThickness: 54
+            data: sortedCountries.map(x => x[1]),
+            backgroundColor: "#8B1D24",
+            borderRadius: 6,
+            maxBarThickness: 44
           }]
         },
         options: {
@@ -1239,249 +1365,145 @@ function doGet() {
           maintainAspectRatio: false,
           onClick: (_, elements) => {
             if (elements.length > 0) {
-              const clickedCountry = cLabels[elements[0].index];
-              const cf = document.getElementById('countryFilter');
-              cf.value = (cf.value === clickedCountry) ? 'all' : clickedCountry;
+              const label = sortedCountries[elements[0].index][0];
+              const cf = document.getElementById("countryFilter");
+              cf.value = (cf.value === label) ? "ALL" : label;
               applyFilters();
             }
           },
           plugins: {
             legend: { display: false },
             datalabels: {
-              anchor: 'end',
-              align: 'top',
-              color: '#1F2937',
-              font: { weight: 'bold', size: 12 },
-              formatter: (val) => val
-            },
-            tooltip: {
-              callbacks: {
-                label: (ctx) => ` ${ctx.raw} ${currentLang === 'ko' ? '명' : 'người'}`
-              }
+              anchor: "end",
+              align: "top",
+              color: "#1e293b",
+              font: { weight: "bold", size: 11 }
             }
           },
           scales: {
-            y: {
-              beginAtZero: true,
-              suggestedMax: Math.max(...cValues, 5) + 3,
-              ticks: { stepSize: 2, color: '#6B7280', font: { size: 11 } },
-              grid: { color: '#F3F4F6' }
-            },
-            x: {
-              ticks: { color: '#1F2937', font: { weight: '600', size: 12 } },
-              grid: { display: false }
-            }
+            y: { beginAtZero: true, ticks: { precision: 0 }, grace: "15%" },
+            x: { grid: { display: false } }
           }
         }
       });
 
-      // --- Chart 2: Labor Type Doughnut Chart ---
-      const laborKeys = ['Có GPLĐ', 'Miễn GPLĐ', 'Phụ thuộc', 'Chưa phân loại'];
-      const laborCounts = { 'Có GPLĐ': 0, 'Miễn GPLĐ': 0, 'Phụ thuộc': 0, 'Chưa phân loại': 0 };
-      records.forEach(r => {
-        const t = getLaborType(r);
-        laborCounts[t] = (laborCounts[t] || 0) + 1;
-      });
+      // 2. Labor Donut Chart
+      const laborKeys = ["HAS_WP", "EXEMPT_WP", "DEPENDENT", "UNCLASSIFIED"];
+      const laborCounts = { HAS_WP: 0, EXEMPT_WP: 0, DEPENDENT: 0, UNCLASSIFIED: 0 };
+      records.forEach(r => { laborCounts[getLaborType(r)]++; });
 
-      // Filter out zero-count "Chưa phân loại" only if 0
-      const activeLaborKeys = laborKeys.filter(k => k !== 'Chưa phân loại' || laborCounts[k] > 0);
-      const lLabels = activeLaborKeys.map(k => getLaborLabel(k));
-      const lValues = activeLaborKeys.map(k => laborCounts[k]);
-      const lColors = activeLaborKeys.map(k => {
-        if (k === 'Có GPLĐ') return '#8B1D24';
-        if (k === 'Miễn GPLĐ') return '#D97706';
-        if (k === 'Phụ thuộc') return '#374151';
-        return '#9CA3AF';
-      });
+      const nonZeroKeys = laborKeys.filter(k => laborCounts[k] > 0);
+      const total = records.length || 1;
 
-      const ctxLabor = document.getElementById('laborChart').getContext('2d');
       if (laborChartInstance) laborChartInstance.destroy();
-
-      laborChartInstance = new Chart(ctxLabor, {
-        type: 'doughnut',
+      laborChartInstance = new Chart(document.getElementById("laborChart"), {
+        type: "doughnut",
         data: {
-          labels: lLabels,
+          labels: nonZeroKeys.map(k => laborTypeLabel(k)),
           datasets: [{
-            data: lValues,
-            backgroundColor: lColors,
-            borderColor: '#FFFFFF',
-            borderWidth: 3,
-            hoverOffset: 8
+            data: nonZeroKeys.map(k => laborCounts[k]),
+            backgroundColor: ["#2563eb", "#059669", "#d97706", "#94a3b8"],
+            borderWidth: 2,
+            borderColor: "#ffffff"
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '56%',
+          cutout: "58%",
           onClick: (_, elements) => {
             if (elements.length > 0) {
-              const clickedKey = activeLaborKeys[elements[0].index];
-              const lf = document.getElementById('laborFilter');
-              lf.value = (lf.value === clickedKey) ? 'all' : clickedKey;
+              const key = nonZeroKeys[elements[0].index];
+              const lf = document.getElementById("laborFilter");
+              lf.value = (lf.value === key) ? "ALL" : key;
               applyFilters();
             }
           },
           plugins: {
-            legend: {
-              position: 'right',
-              labels: {
-                boxWidth: 12,
-                padding: 14,
-                font: { size: 11, weight: '600' },
-                color: '#1F2937'
-              }
-            },
+            legend: { position: "right", labels: { boxWidth: 12, font: { size: 11 } } },
             datalabels: {
-              color: '#FFFFFF',
-              font: { weight: 'bold', size: 11 },
-              formatter: (val, ctx) => {
-                if (val === 0) return '';
-                const total = ctx.dataset.data.reduce((a, b) => a + b, 0);
-                const pct = total ? Math.round((val / total) * 100) : 0;
-                return `${val}\n(${pct}%)`;
-              }
+              color: "#ffffff",
+              font: { weight: "bold", size: 11 },
+              formatter: (val) => `${val} (${Math.round((val / total) * 100)}%)`
             }
           }
         }
       });
     }
 
-    function getFilteredRecords() {
-      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const statusF = document.getElementById('statusFilter').value;
-      const countryF = document.getElementById('countryFilter').value;
-      const laborF = document.getElementById('laborFilter').value;
-
-      return records
-        .map((rec, originalIndex) => ({ rec, originalIndex }))
-        .filter(({ rec }) => {
-          if (q) {
-            const hay = [
-              rec["HỌ VÀ TÊN"], rec["SỐ HỘ CHIẾU"], rec["SỐ GPLĐ"],
-              rec["SỐ THẺ TRC"], rec["CHỨC DANH CÔNG VIỆC"], rec["VỊ TRÍ CÔNG VIỆC"]
-            ].join(' ').toLowerCase();
-            if (!hay.includes(q)) return false;
-          }
-          if (statusF !== 'all' && getPersonStatus(rec).status !== statusF) return false;
-          if (countryF !== 'all' && String(rec["QUỐC TỊCH"] || '').trim() !== countryF) return false;
-          if (laborF !== 'all' && getLaborType(rec) !== laborF) return false;
-          return true;
-        });
+    function renderTableHeader() {
+      const tr = document.getElementById("tableHeaderRow");
+      let html = "";
+      STANDARD_HEADERS.forEach((h, idx) => {
+        let stickyClass = idx === 0 ? "sticky-col-1" : (idx === 1 ? "sticky-col-2" : "");
+        let label = h;
+        if (currentLang === "ko") label = HEADER_LABELS_KO[h] || h;
+        else if (currentLang === "bi") label = `${h}<br><span class="font-normal text-[10px] text-rose-200">${HEADER_LABELS_KO[h] || ""}</span>`;
+        html += `<th class="px-3 py-2 text-left text-[11px] font-bold ${stickyClass}">${label}</th>`;
+      });
+      if (!isViewOnly) {
+        html += `<th class="px-3 py-2 text-center text-[11px] font-bold">THAO TÁC</th>`;
+      }
+      tr.innerHTML = html;
     }
 
-    function renderExpiryCell(isoDate) {
-      if (!isoDate) return '<span class="text-gray-300">—</span>';
+    function formatExpiryCell(isoDate) {
+      if (!isoDate) return `<span class="text-slate-300">—</span>`;
       const dmy = formatISOToDMY(isoDate);
-      const days = calcDaysRemaining(isoDate);
-      const sev = getDocSeverity(days);
-
-      let badgeCls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-      let dayText = `${days}d`;
-      if (sev === 'urgent') {
-        badgeCls = 'bg-red-100 text-[#991B1B] border-red-300 font-bold';
-        dayText = days < 0
-          ? (currentLang === 'ko' ? `만료 ${Math.abs(days)}일` : `Quá ${Math.abs(days)}d`)
-          : (currentLang === 'ko' ? `D-${days}` : `Còn ${days}d`);
-      } else if (sev === 'warning') {
-        badgeCls = 'bg-amber-100 text-amber-800 border-amber-300 font-semibold';
-        dayText = currentLang === 'ko' ? `D-${days}` : `Còn ${days}d`;
-      } else {
-        dayText = currentLang === 'ko' ? `${days}일` : `${days} ngày`;
+      const { level, days } = getDocAlertLevel(isoDate);
+      if (level === "URGENT") {
+        const badge = days < 0 ? `Quá ${Math.abs(days)}d` : `Còn ${days}d`;
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">${dmy} <span class="text-[10px] px-1 rounded bg-rose-600 text-white">${badge}</span></span>`;
       }
-
-      return `
-        <div class="flex flex-col gap-0.5">
-          <span class="font-medium text-gray-800">${escapeHtml(dmy)}</span>
-          <span class="inline-flex items-center w-fit px-1.5 py-0.5 rounded-md text-[10px] border ${badgeCls}">${dayText}</span>
-        </div>
-      `;
+      if (level === "WARNING") {
+        return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">${dmy} <span class="text-[10px] px-1 rounded bg-amber-500 text-white">${days}d</span></span>`;
+      }
+      return `<span class="text-emerald-700 font-medium">${dmy}</span>`;
     }
 
     function renderTable() {
+      renderTableHeader();
       const filtered = getFilteredRecords();
-      document.getElementById('showingCount').textContent = filtered.length;
-      document.getElementById('totalCount').textContent = records.length;
+      const tbody = document.getElementById("tableBody");
+      const emptyEl = document.getElementById("emptyState");
 
-      const tbody = document.getElementById('tableBody');
+      document.getElementById("tableCountInfo").textContent = `Hiển thị ${filtered.length} / ${records.length} nhân sự`;
+
       if (filtered.length === 0) {
-        tbody.innerHTML = `
-          <tr>
-            <td colspan="20" class="py-12 text-center text-gray-500">
-              <div class="flex flex-col items-center gap-2">
-                <i data-lucide="inbox" class="w-8 h-8 text-gray-300"></i>
-                <p class="font-medium">${currentLang === 'ko' ? '조건에 맞는 데이터가 없습니다.' : 'Không tìm thấy nhân sự phù hợp với bộ lọc.'}</p>
-              </div>
-            </td>
-          </tr>`;
-        lucide.createIcons();
+        tbody.innerHTML = "";
+        emptyEl.classList.remove("hidden");
         return;
       }
+      emptyEl.classList.add("hidden");
 
+      const expiryCols = new Set(["NGÀY HẾT HẠN HỘ CHIẾU", "NGÀY HẾT HẠN GPLĐ", "NGÀY HẾT HẠN TRC"]);
       tbody.innerHTML = filtered.map(({ rec, originalIndex }) => {
-        const { status } = getPersonStatus(rec);
-        const laborType = getLaborType(rec);
+        let cells = STANDARD_HEADERS.map((h, idx) => {
+          const stickyClass = idx === 0 ? "sticky-col-1 font-semibold text-slate-500" : (idx === 1 ? "sticky-col-2 font-bold text-slate-800" : "");
+          let content = "";
+          if (expiryCols.has(h)) {
+            content = formatExpiryCell(rec[h]);
+          } else if (DATE_COL_SET.has(h)) {
+            content = rec[h] ? escapeHtml(formatISOToDMY(rec[h])) : `<span class="text-slate-300">—</span>`;
+          } else if (h === "CẤP MỚI" || h === "CẤP LẠI" || h === "GIA HẠN") {
+            content = rec[h] ? `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-200 font-bold text-slate-700">${escapeHtml(rec[h])}</span>` : "";
+          } else {
+            content = escapeHtml(rec[h] || "");
+          }
+          return `<td class="px-3 py-2 ${stickyClass}">${content}</td>`;
+        }).join("");
 
-        let statusBadge = '';
-        if (status === 'urgent') {
-          statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold bg-red-100 text-[#991B1B] border border-red-200"><span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>${getStatusLabel('urgent')}</span>`;
-        } else if (status === 'warning') {
-          statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>${getStatusLabel('warning')}</span>`;
-        } else {
-          statusBadge = `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>${getStatusLabel('normal')}</span>`;
-        }
-
-        let laborBadgeCls = 'bg-gray-100 text-gray-700';
-        if (laborType === 'Có GPLĐ') laborBadgeCls = 'bg-red-50 text-[#8B1D24] border border-red-200';
-        else if (laborType === 'Miễn GPLĐ') laborBadgeCls = 'bg-amber-50 text-amber-800 border border-amber-200';
-        else if (laborType === 'Phụ thuộc') laborBadgeCls = 'bg-slate-100 text-slate-700 border border-slate-200';
-
-        const wpFlags = [];
-        if (String(rec["CẤP MỚI"] || '').trim().toUpperCase() === 'X') wpFlags.push('Mới');
-        if (String(rec["CẤP LẠI"] || '').trim().toUpperCase() === 'X') wpFlags.push('Lại');
-        if (String(rec["GIA HẠN"] || '').trim().toUpperCase() === 'X') wpFlags.push('GH');
-        const wpFlagHtml = wpFlags.length
-          ? `<span class="px-2 py-0.5 rounded-md bg-gray-100 text-gray-700 font-semibold text-[11px]">${wpFlags.join(' / ')}</span>`
-          : '<span class="text-gray-300">—</span>';
-
-        const rowBg = status === 'urgent' ? 'bg-red-50/40 hover:bg-red-50/70' : 'bg-white hover:bg-gray-50';
-        const stickyBg = status === 'urgent' ? 'bg-[#FEF6F6]' : 'bg-white';
-
-        return `
-          <tr class="${rowBg} transition-colors">
-            <td class="sticky-col-1 ${stickyBg} px-3 py-3 text-center font-semibold text-gray-600">${escapeHtml(rec["STT"])}</td>
-            <td class="sticky-col-2 ${stickyBg} px-4 py-3 font-bold text-[#1F2937]">${escapeHtml(rec["HỌ VÀ TÊN"])}</td>
-            <td class="px-3 py-3">${statusBadge}</td>
-            <td class="px-3 py-3"><span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold ${laborBadgeCls}">${escapeHtml(getLaborLabel(laborType))}</span></td>
-            <td class="px-3 py-3 font-medium text-gray-700">${escapeHtml(rec["QUỐC TỊCH"])}</td>
-            <td class="px-3 py-3 text-gray-600">${escapeHtml(formatISOToDMY(rec["NĂM SINH"]) || '—')}</td>
-            <td class="px-3 py-3 font-mono text-xs text-gray-800">${escapeHtml(rec["SỐ HỘ CHIẾU"] || '—')}</td>
-            <td class="px-3 py-3 text-gray-600">${escapeHtml(formatISOToDMY(rec["NGÀY CẤP HỘ CHIẾU"]) || '—')}</td>
-            <td class="px-3 py-3">${renderExpiryCell(rec["NGÀY HẾT HẠN HỘ CHIẾU"])}</td>
-            <td class="px-3 py-3 text-center">${wpFlagHtml}</td>
-            <td class="px-3 py-3 font-mono text-xs text-gray-800">${escapeHtml(rec["SỐ GPLĐ"] || '—')}</td>
-            <td class="px-3 py-3 text-gray-600">${escapeHtml(formatISOToDMY(rec["NGÀY CẤP GPLĐ"]) || '—')}</td>
-            <td class="px-3 py-3">${renderExpiryCell(rec["NGÀY HẾT HẠN GPLĐ"])}</td>
-            <td class="px-3 py-3 font-mono text-xs text-gray-800">${escapeHtml(rec["SỐ THẺ TRC"] || '—')}</td>
-            <td class="px-3 py-3 text-gray-600">${escapeHtml(formatISOToDMY(rec["NGÀY CẤP TRC"]) || '—')}</td>
-            <td class="px-3 py-3">${renderExpiryCell(rec["NGÀY HẾT HẠN TRC"])}</td>
-            <td class="px-3 py-3 text-gray-700">${escapeHtml(rec["VỊ TRÍ CÔNG VIỆC"] || '—')}</td>
-            <td class="px-3 py-3 text-gray-700">${escapeHtml(rec["CHỨC DANH CÔNG VIỆC"] || '—')}</td>
-            <td class="px-3 py-3 text-gray-600">${escapeHtml(rec["GHI CHÚ"] || '—')}</td>
-            <td class="admin-only ${isViewMode ? 'hidden' : ''} px-3 py-3 text-center">
+        if (!isViewOnly) {
+          cells += `
+            <td class="px-3 py-2 text-center">
               <div class="inline-flex items-center gap-1">
-                <button type="button" onclick="openRecordModal(${originalIndex})" class="p-1.5 rounded-lg text-gray-600 hover:text-[#8B1D24] hover:bg-red-50 transition-colors" title="Chỉnh sửa / 수정">
-                  <i data-lucide="pencil" class="w-4 h-4"></i>
-                </button>
-                <button type="button" onclick="confirmDeleteRecord(${originalIndex})" class="p-1.5 rounded-lg text-gray-500 hover:text-red-700 hover:bg-red-50 transition-colors" title="Xóa / 삭제">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
+                <button onclick="openPersonModal(${originalIndex})" class="px-2 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold" title="Sửa">✏️</button>
+                <button onclick="deletePerson(${originalIndex})" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold" title="Xóa">🗑️</button>
               </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      lucide.createIcons();
+            </td>`;
+        }
+        return `<tr>${cells}</tr>`;
+      }).join("");
     }
 
     function applyFilters() {
@@ -1489,478 +1511,62 @@ function doGet() {
       renderTable();
     }
 
-    function filterByStatus(status) {
-      const sf = document.getElementById('statusFilter');
-      sf.value = (sf.value === status && status !== 'all') ? 'all' : status;
-      applyFilters();
-    }
-
-    function clearAllFilters() {
-      document.getElementById('searchInput').value = '';
-      document.getElementById('statusFilter').value = 'all';
-      document.getElementById('countryFilter').value = 'all';
-      document.getElementById('laborFilter').value = 'all';
-      applyFilters();
+    function renderAll() {
+      populateCountryDropdown();
+      renderKPIs();
+      renderCharts();
+      renderTable();
     }
 
     // =========================================================================
-    // 9. CRUD: ADD / EDIT / DELETE RECORD
+    // 10. HELPERS & INITIALIZATION
     // =========================================================================
-    function openRecordModal(index = -1) {
-      if (isViewMode) return;
-      document.getElementById('editIndex').value = index;
-      const modalTitle = document.getElementById('recordModalTitle');
-
-      if (index >= 0 && records[index]) {
-        const r = records[index];
-        modalTitle.textContent = `Chỉnh sửa: ${r["HỌ VÀ TÊN"]} | 정보 수정`;
-        document.getElementById('f_STT').value = r["STT"] ?? '';
-        document.getElementById('f_HO_VA_TEN').value = r["HỌ VÀ TÊN"] ?? '';
-        document.getElementById('f_NAM_SINH').value = normalizeDateToISO(r["NĂM SINH"]);
-        document.getElementById('f_SO_HO_CHIEU').value = r["SỐ HỘ CHIẾU"] ?? '';
-        document.getElementById('f_NGAY_CAP_HC').value = normalizeDateToISO(r["NGÀY CẤP HỘ CHIẾU"]);
-        document.getElementById('f_NGAY_HH_HC').value = normalizeDateToISO(r["NGÀY HẾT HẠN HỘ CHIẾU"]);
-        document.getElementById('f_CAP_MOI').checked = String(r["CẤP MỚI"] || '').toUpperCase() === 'X';
-        document.getElementById('f_CAP_LAI').checked = String(r["CẤP LẠI"] || '').toUpperCase() === 'X';
-        document.getElementById('f_GIA_HAN').checked = String(r["GIA HẠN"] || '').toUpperCase() === 'X';
-        document.getElementById('f_SO_GPLD').value = r["SỐ GPLĐ"] ?? '';
-        document.getElementById('f_NGAY_CAP_GPLD').value = normalizeDateToISO(r["NGÀY CẤP GPLĐ"]);
-        document.getElementById('f_NGAY_HH_GPLD').value = normalizeDateToISO(r["NGÀY HẾT HẠN GPLĐ"]);
-        document.getElementById('f_SO_TRC').value = r["SỐ THẺ TRC"] ?? '';
-        document.getElementById('f_NGAY_CAP_TRC').value = normalizeDateToISO(r["NGÀY CẤP TRC"]);
-        document.getElementById('f_NGAY_HH_TRC').value = normalizeDateToISO(r["NGÀY HẾT HẠN TRC"]);
-        document.getElementById('f_VI_TRI').value = r["VỊ TRÍ CÔNG VIỆC"] ?? '';
-        document.getElementById('f_CHUC_DANH').value = r["CHỨC DANH CÔNG VIỆC"] ?? '';
-        document.getElementById('f_QUOC_TICH').value = r["QUỐC TỊCH"] ?? '';
-        document.getElementById('f_GHI_CHU').value = r["GHI CHÚ"] ?? '';
-      } else {
-        modalTitle.textContent = 'Thêm nhân sự mới / 신규 인원 등록';
-        document.getElementById('recordForm').reset();
-        const maxStt = records.reduce((m, r) => Math.max(m, Number(r["STT"]) || 0), 0);
-        document.getElementById('f_STT').value = maxStt + 1;
-      }
-
-      document.getElementById('recordModal').classList.remove('hidden');
-      lucide.createIcons();
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
-    function closeRecordModal() {
-      document.getElementById('recordModal').classList.add('hidden');
-    }
-
-    function saveRecord(e) {
-      e.preventDefault();
-      const idx = parseInt(document.getElementById('editIndex').value, 10);
-      const newRec = {
-        "STT": Number(document.getElementById('f_STT').value) || (records.length + 1),
-        "HỌ VÀ TÊN": document.getElementById('f_HO_VA_TEN').value.trim(),
-        "NĂM SINH": document.getElementById('f_NAM_SINH').value,
-        "SỐ HỘ CHIẾU": document.getElementById('f_SO_HO_CHIEU').value.trim(),
-        "NGÀY CẤP HỘ CHIẾU": document.getElementById('f_NGAY_CAP_HC').value,
-        "NGÀY HẾT HẠN HỘ CHIẾU": document.getElementById('f_NGAY_HH_HC').value,
-        "CẤP MỚI": document.getElementById('f_CAP_MOI').checked ? "X" : "",
-        "CẤP LẠI": document.getElementById('f_CAP_LAI').checked ? "X" : "",
-        "GIA HẠN": document.getElementById('f_GIA_HAN').checked ? "X" : "",
-        "SỐ GPLĐ": document.getElementById('f_SO_GPLD').value.trim(),
-        "NGÀY CẤP GPLĐ": document.getElementById('f_NGAY_CAP_GPLD').value,
-        "NGÀY HẾT HẠN GPLĐ": document.getElementById('f_NGAY_HH_GPLD').value,
-        "SỐ THẺ TRC": document.getElementById('f_SO_TRC').value.trim(),
-        "NGÀY CẤP TRC": document.getElementById('f_NGAY_CAP_TRC').value,
-        "NGÀY HẾT HẠN TRC": document.getElementById('f_NGAY_HH_TRC').value,
-        "VỊ TRÍ CÔNG VIỆC": document.getElementById('f_VI_TRI').value.trim(),
-        "CHỨC DANH CÔNG VIỆC": document.getElementById('f_CHUC_DANH').value.trim(),
-        "QUỐC TỊCH": document.getElementById('f_QUOC_TICH').value.trim(),
-        "GHI CHÚ": document.getElementById('f_GHI_CHU').value.trim()
-      };
-
-      if (idx >= 0 && idx < records.length) {
-        records[idx] = newRec;
-        showToast(`Đã cập nhật hồ sơ: ${newRec["HỌ VÀ TÊN"]}`, 'success');
-      } else {
-        records.push(newRec);
-        showToast(`Đã thêm mới nhân sự: ${newRec["HỌ VÀ TÊN"]}`, 'success');
-      }
-
-      saveStateToLocal();
-      renderAll();
-      closeRecordModal();
-    }
-
-    function confirmDeleteRecord(index) {
-      const r = records[index];
-      if (!r) return;
-      openConfirmModal(
-        'Xác nhận xóa / 삭제 확인',
-        `Bạn có chắc chắn muốn xóa hồ sơ của "${r["HỌ VÀ TÊN"]}" (STT ${r["STT"]})?`,
-        () => {
-          records.splice(index, 1);
-          saveStateToLocal();
-          renderAll();
-          showToast(`Đã xóa hồ sơ ${r["HỌ VÀ TÊN"]}.`, 'info');
-        }
-      );
-    }
-
-    function confirmResetData() {
-      openConfirmModal(
-        'Khôi phục dữ liệu gốc / 초기화 확인',
-        'Thao tác này sẽ khôi phục lại 24 nhân sự gốc ban đầu (xóa các thay đổi cục bộ trên trình duyệt). Tiếp tục?',
-        () => {
-          records = JSON.parse(JSON.stringify(DEFAULT_DATA));
-          saveStateToLocal();
-          clearAllFilters();
-          renderAll();
-          showToast('Đã khôi phục dữ liệu gốc 24 nhân sự.', 'success');
-        }
-      );
-    }
-
-    // =========================================================================
-    // 10. EXCEL IMPORT & EXPORT (SHEETJS - EXACT 19 COLUMNS)
-    // =========================================================================
-    function cleanHeaderKey(str) {
-      return String(str || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
-    }
-
-    function parseSheetRowsToRecords(rawRows) {
-      if (!rawRows || rawRows.length < 2) return [];
-      const rawHeaders = rawRows[0].map(cleanHeaderKey);
-
-      // Map each expected column index
-      const colIndexMap = {};
-      COLUMNS.forEach(col => {
-        const cleanCol = cleanHeaderKey(col);
-        const foundIdx = rawHeaders.findIndex(h => h === cleanCol);
-        colIndexMap[col] = foundIdx;
-      });
-
-      const parsed = [];
-      for (let i = 1; i < rawRows.length; i++) {
-        const row = rawRows[i];
-        if (!row || row.every(cell => cell === null || cell === undefined || String(cell).trim() === '')) {
-          continue;
-        }
-        const obj = {};
-        COLUMNS.forEach((col, fallbackIdx) => {
-          const idx = colIndexMap[col] !== -1 ? colIndexMap[col] : fallbackIdx;
-          let val = row[idx];
-          if (val === null || val === undefined) val = '';
-
-          if (col === 'STT') {
-            obj[col] = Number(val) || (parsed.length + 1);
-          } else if (DATE_COLUMNS.includes(col)) {
-            obj[col] = normalizeDateToISO(val);
-          } else {
-            obj[col] = String(val).replace(/[\r\n]+/g, ' ').trim();
-          }
-        });
-
-        if (obj["HỌ VÀ TÊN"]) {
-          parsed.push(obj);
-        }
-      }
-      return parsed;
-    }
-
-    function handleExcelImport(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const data = new Uint8Array(e.target.result);
-          const workbook = XLSX.read(data, { type: 'array', cellDates: false });
-          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-          const rawRows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
-
-          const imported = parseSheetRowsToRecords(rawRows);
-          if (imported.length === 0) {
-            showToast('Không đọc được dữ liệu hợp lệ từ file Excel.', 'error');
-            return;
-          }
-
-          openConfirmModal(
-            'Xác nhận Nhập Excel / 엑셀 가져오기 확인',
-            `Tìm thấy ${imported.length} nhân sự hợp lệ trong file "${file.name}". Bạn muốn thay thế danh sách hiện tại trên Dashboard bằng dữ liệu mới này?`,
-            () => {
-              records = imported;
-              saveStateToLocal();
-              clearAllFilters();
-              renderAll();
-              showToast(`Đã nhập thành công ${imported.length} nhân sự và tự động sao lưu!`, 'success');
-            }
-          );
-        } catch (err) {
-          console.error(err);
-          showToast('Lỗi đọc file Excel: ' + err.message, 'error');
-        } finally {
-          event.target.value = '';
-        }
-      };
-      reader.readAsArrayBuffer(file);
-    }
-
-    /**
-     * Export directly from latest `records` array, preserving exact 19 columns,
-     * DD/MM/YYYY date format, and string format for Passport/GPLĐ/TRC IDs.
-     */
-    async function handleExportExcel() {
-      try {
-        const exportRows = [COLUMNS];
-        records.forEach((rec, idx) => {
-          const row = COLUMNS.map(col => {
-            if (col === 'STT') return rec[col] || (idx + 1);
-            if (DATE_COLUMNS.includes(col)) return formatISOToDMY(rec[col]);
-            return String(rec[col] ?? '');
-          });
-          exportRows.push(row);
-        });
-
-        const ws = XLSX.utils.aoa_to_sheet(exportRows);
-
-        // Enforce text type on ID columns so leading zeros are never lost
-        const textColIndices = TEXT_ID_COLUMNS.map(c => COLUMNS.indexOf(c));
-        for (let r = 1; r < exportRows.length; r++) {
-          textColIndices.forEach(cIdx => {
-            const cellRef = XLSX.utils.encode_cell({ r, c: cIdx });
-            if (ws[cellRef]) {
-              ws[cellRef].t = 's';
-              ws[cellRef].z = '@';
-            }
-          });
-        }
-
-        // Auto-fit column widths
-        ws['!cols'] = COLUMNS.map((col, cIdx) => {
-          const maxLen = Math.max(
-            col.length,
-            ...exportRows.slice(1).map(row => String(row[cIdx] || '').length)
-          );
-          return { wch: Math.min(Math.max(maxLen + 3, 10), 28) };
-        });
-
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, 'Sheet1');
-
-        const today = new Date();
-        const stamp = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-        XLSX.writeFile(wb, `GPLD_TRC_Updated_${stamp}.xlsx`);
-
-        showToast(`Đã xuất file Excel mới nhất (${records.length} nhân sự)!`, 'success');
-
-        // Auto-push to user's Google Sheet if enabled & configured
-        const autoPush = document.getElementById('autoPushOnExport').checked;
-        const webAppUrl = localStorage.getItem(STORAGE_KEYS.WEBAPP_URL) || '';
-        if (autoPush && webAppUrl) {
-          await pushToGoogleSheet();
-        }
-      } catch (err) {
-        console.error(err);
-        showToast('Lỗi xuất file Excel: ' + err.message, 'error');
-      }
-    }
-
-    // =========================================================================
-    // 11. GOOGLE SHEET DIRECT PUSH & CSV READ-ONLY FETCH
-    // =========================================================================
-    async function pushToGoogleSheet() {
-      const webAppUrl = localStorage.getItem(STORAGE_KEYS.WEBAPP_URL) || '';
-      if (!webAppUrl) {
-        showToast('Vui lòng dán link Google Apps Script Web App của bạn trong mục Cài đặt Google Sheet trước!', 'warning');
-        openSheetSettingsModal();
-        return;
-      }
-
-      const btn = document.getElementById('pushSheetBtn');
-      const btnText = document.getElementById('pushSheetBtnText');
-      const originalText = btnText.textContent;
-
-      btn.disabled = true;
-      btnText.textContent = currentLang === 'ko' ? '구글 시트 저장 중...' : 'Đang đẩy lên Google Sheet...';
-
-      try {
-        const formattedRows = records.map((rec, idx) =>
-          COLUMNS.map(col => {
-            if (col === 'STT') return rec[col] || (idx + 1);
-            if (DATE_COLUMNS.includes(col)) return formatISOToDMY(rec[col]);
-            return String(rec[col] ?? '');
-          })
-        );
-
-        const response = await fetch(webAppUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ headers: COLUMNS, rows: formattedRows })
-        });
-
-        let resultText = '';
-        try {
-          const json = await response.json();
-          if (json.status === 'error') throw new Error(json.message);
-          resultText = `Đã lưu trực tiếp ${json.count || records.length} nhân sự lên Google Sheet của bạn!`;
-        } catch (parseErr) {
-          // If CORS opaque or plain text ok
-          if (!response.ok && response.type !== 'opaque') {
-            throw new Error('HTTP ' + response.status);
-          }
-          resultText = `Đã gửi ${records.length} nhân sự lên Google Sheet của bạn!`;
-        }
-
-        const nowTime = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-        saveStateToLocal(`${new Date().toLocaleDateString('vi-VN')} ${nowTime} (Đã lưu Sheet)`);
-        showToast(resultText, 'success');
-      } catch (err) {
-        console.error(err);
-        showToast('Chưa đẩy được lên Google Sheet. Hãy kiểm tra mạng và quyền "Anyone" của Web App URL.', 'error');
-      } finally {
-        btn.disabled = false;
-        btnText.textContent = originalText;
-      }
-    }
-
-    async function loadFromGoogleSheetCSV(showFeedback = true) {
-      const csvUrl = getActiveCsvUrl();
-      if (!csvUrl) {
-        if (showFeedback) showToast('Chưa cấu hình link CSV Google Sheet.', 'warning');
-        return;
-      }
-
-      try {
-        const separator = csvUrl.includes('?') ? '&' : '?';
-        const cacheBustedUrl = `${csvUrl}${separator}t=${Date.now()}`;
-        const res = await fetch(cacheBustedUrl);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const csvText = await res.text();
-
-        const wb = XLSX.read(csvText, { type: 'string' });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        const rawRows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-
-        const parsed = parseSheetRowsToRecords(rawRows);
-        if (parsed.length === 0) throw new Error('File CSV không có dữ liệu hợp lệ.');
-
-        records = parsed;
-        if (!isLockedViewMode) {
-          saveStateToLocal(`${new Date().toLocaleString('vi-VN')} (Từ Sheet)`);
-        } else {
-          document.getElementById('lastUpdatedText').textContent = `${new Date().toLocaleString('vi-VN')} (Trực tuyến)`;
-        }
-        renderAll();
-        if (showFeedback) {
-          showToast(`Đã tải mới ${parsed.length} nhân sự từ Google Sheet!`, 'success');
-        }
-      } catch (err) {
-        console.error(err);
-        if (showFeedback) {
-          showToast('Không tải được dữ liệu từ link CSV Google Sheet. Kiểm tra lại đường dẫn Publish CSV.', 'error');
-        }
-      }
-    }
-
-    // =========================================================================
-    // 12. SHEET SETTINGS MODAL & UTILITIES
-    // =========================================================================
-    function openSheetSettingsModal() {
-      document.getElementById('inputWebAppUrl').value = localStorage.getItem(STORAGE_KEYS.WEBAPP_URL) || '';
-      document.getElementById('inputCsvUrl').value = localStorage.getItem(STORAGE_KEYS.CSV_URL) || '';
-      document.getElementById('sheetSettingsModal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeSheetSettingsModal() {
-      document.getElementById('sheetSettingsModal').classList.add('hidden');
-    }
-
-    function saveSheetSettings(closeAfter = false) {
-      const webApp = document.getElementById('inputWebAppUrl').value.trim();
-      const csv = document.getElementById('inputCsvUrl').value.trim();
-      localStorage.setItem(STORAGE_KEYS.WEBAPP_URL, webApp);
-      localStorage.setItem(STORAGE_KEYS.CSV_URL, csv);
-      updateSheetConnectionUI();
-      if (closeAfter) {
-        closeSheetSettingsModal();
-        showToast('Đã lưu cài đặt Google Sheet cá nhân!', 'success');
-      }
-    }
-
-    function toggleAutoPushSetting() {
-      const checked = document.getElementById('autoPushOnExport').checked;
-      localStorage.setItem(STORAGE_KEYS.AUTO_PUSH, String(checked));
-      if (checked && !localStorage.getItem(STORAGE_KEYS.WEBAPP_URL)) {
-        showToast('Hãy dán link Web App trong Cài đặt Google Sheet để tính năng tự đẩy hoạt động.', 'info');
-      }
-    }
-
-    function copyAppsScriptCode() {
-      copyTextToClipboard(APPS_SCRIPT_TEMPLATE);
-      showToast('Đã sao chép mã Google Apps Script! Hãy dán vào Extensions > Apps Script.', 'success');
-    }
-
-    function copyTextToClipboard(text) {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-    }
-
-    function openConfirmModal(title, message, onConfirm) {
-      document.getElementById('confirmTitle').textContent = title;
-      document.getElementById('confirmMessage').textContent = message;
-      pendingConfirmAction = onConfirm;
-      document.getElementById('confirmOkBtn').onclick = () => {
-        const fn = pendingConfirmAction;
-        closeConfirmModal();
-        if (fn) fn();
-      };
-      document.getElementById('confirmModal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeConfirmModal() {
-      document.getElementById('confirmModal').classList.add('hidden');
-      pendingConfirmAction = null;
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
+    function showToast(msg, type = "info") {
       const colors = {
-        success: 'bg-emerald-800 text-white border-emerald-600',
-        error: 'bg-[#991B1B] text-white border-red-500',
-        warning: 'bg-amber-600 text-white border-amber-500',
-        info: 'bg-[#1F2937] text-white border-gray-700'
+        success: "bg-emerald-600 text-white",
+        error: "bg-rose-600 text-white",
+        warning: "bg-amber-500 text-slate-900",
+        info: "bg-slate-800 text-white"
       };
-      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
-      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
-      container.appendChild(toast);
-
+      const el = document.createElement("div");
+      el.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold transition-all ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      const container = document.getElementById("toastContainer");
+      container.appendChild(el);
       setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(8px)';
-        setTimeout(() => toast.remove(), 300);
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
       }, 4000);
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
+    (function init() {
+      if (window.location.protocol === "file:") {
+        document.getElementById("fileProtocolWarning").classList.remove("hidden");
+      }
 
-    // =========================================================================
-    // 13. BOOTSTRAP APPLICATION
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      loadInitialData();
-    });
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("mode") === "view" && params.get("csv")) {
+        isViewOnly = true;
+        viewCsvUrl = params.get("csv");
+        document.getElementById("editToolbar").classList.add("hidden");
+        document.getElementById("backupQuickActions").classList.add("hidden");
+        document.getElementById("viewOnlyBadge").classList.remove("hidden");
+        document.getElementById("btnRefreshView").classList.remove("hidden");
+        setLang(currentLang);
+        loadFromCsvUrl(false);
+      } else {
+        loadPersistedRecords();
+        setLang(currentLang);
+      }
+    })();
   </script>
 </body>
 </html>
