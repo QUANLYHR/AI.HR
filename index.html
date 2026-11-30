@@ -17,72 +17,51 @@
       background-color: #f4f6f9;
       color: #1e293b;
     }
-    /* Sticky first two columns in table */
     .table-wrapper {
       overflow-x: auto;
-      max-height: 62vh;
+      max-height: 70vh;
       position: relative;
     }
-    table.hr-table {
-      border-collapse: separate;
-      border-spacing: 0;
-      width: max-content;
-      min-width: 100%;
+    table.hr-card-table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 1080px;
     }
-    table.hr-table thead th {
+    table.hr-card-table thead th {
       position: sticky;
       top: 0;
       z-index: 20;
-      background-color: #8B1D24;
-      color: #ffffff;
+      background-color: #f8fafc;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 14px;
       white-space: nowrap;
-      border-bottom: 2px solid #6b141a;
-      border-right: 1px solid rgba(255,255,255,0.15);
     }
-    table.hr-table th.sticky-col-1,
-    table.hr-table td.sticky-col-1 {
-      position: sticky;
-      left: 0;
-      z-index: 15;
-      min-width: 54px;
-      max-width: 54px;
-      text-align: center;
+    table.hr-card-table tbody tr {
+      border-bottom: 1px solid #f1f5f9;
+      transition: background-color 0.15s ease;
     }
-    table.hr-table th.sticky-col-2,
-    table.hr-table td.sticky-col-2 {
-      position: sticky;
-      left: 54px;
-      z-index: 15;
-      min-width: 185px;
-      box-shadow: 3px 0 6px -2px rgba(0,0,0,0.1);
-    }
-    table.hr-table thead th.sticky-col-1,
-    table.hr-table thead th.sticky-col-2 {
-      z-index: 30;
-      background-color: #76171d;
-    }
-    table.hr-table tbody td.sticky-col-1,
-    table.hr-table tbody td.sticky-col-2 {
-      background-color: #ffffff;
-    }
-    table.hr-table tbody tr:hover td {
+    table.hr-card-table tbody tr:hover {
       background-color: #f8fafc;
     }
-    table.hr-table tbody tr:hover td.sticky-col-1,
-    table.hr-table tbody tr:hover td.sticky-col-2 {
-      background-color: #f1f5f9;
+    table.hr-card-table tbody tr.row-urgent {
+      background-color: #fff5f6;
     }
-    table.hr-table td {
-      border-bottom: 1px solid #e2e8f0;
-      border-right: 1px solid #f1f5f9;
-      white-space: nowrap;
+    table.hr-card-table tbody tr.row-urgent:hover {
+      background-color: #ffebee;
+    }
+    table.hr-card-table td {
+      padding: 14px;
       vertical-align: middle;
     }
     .modal-backdrop {
       background: rgba(15, 23, 42, 0.55);
       backdrop-filter: blur(2px);
     }
-    /* Custom scrollbar */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
@@ -250,8 +229,15 @@
       </div>
     </section>
 
-    <!-- FILTER & DATA TABLE SECTION -->
-    <section class="bg-white rounded-xl shadow-sm border border-slate-200/70 overflow-hidden">
+    <!-- COLLAPSED PROMPT BEFORE SELECTING A KPI CARD -->
+    <section id="selectKpiPrompt" class="bg-white rounded-xl shadow-sm border border-dashed border-slate-300 p-6 text-center text-slate-500">
+      <div class="text-2xl mb-1.5">👆</div>
+      <p class="text-sm font-semibold text-slate-700" data-i18n="selectKpiTitle">Chọn 1 trong 4 thẻ KPI ở trên để xem danh sách nhân sự chi tiết</p>
+      <p class="text-xs text-slate-400 mt-1" data-i18n="selectKpiSub">(Tổng nhân sự · Khẩn/Quá hạn · Sắp hết hạn · Bình thường — hoặc bấm trực tiếp vào biểu đồ / cảnh báo)</p>
+    </section>
+
+    <!-- FILTER & DATA TABLE SECTION (HIDDEN UNTIL A KPI / CHART / ALERT IS SELECTED) -->
+    <section id="personnelSection" class="hidden bg-white rounded-xl shadow-sm border border-slate-200/80 overflow-hidden">
       <!-- Filter Bar -->
       <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
         <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[260px]">
@@ -262,9 +248,9 @@
 
           <select id="statusFilter" onchange="applyFilters()" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#8B1D24]/30">
             <option value="ALL" data-i18n="optAllStatus">Tất cả trạng thái</option>
-            <option value="URGENT" data-i18n="optUrgent">Khẩn / Quá hạn (≤30d)</option>
-            <option value="WARNING" data-i18n="optWarning">Sắp hết hạn (31-90d)</option>
-            <option value="NORMAL" data-i18n="optNormal">Bình thường (>90d)</option>
+            <option value="URGENT" data-i18n="optUrgent">Khẩn / Quá hạn</option>
+            <option value="WARNING" data-i18n="optWarning">Sắp hết hạn</option>
+            <option value="NORMAL" data-i18n="optNormal">Bình thường</option>
           </select>
 
           <select id="countryFilter" onchange="applyFilters()" class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#8B1D24]/30">
@@ -281,6 +267,10 @@
 
           <button onclick="resetFilters()" class="px-2.5 py-1.5 text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 rounded-lg transition">
             ↺ <span data-i18n="btnResetFilter">Xóa lọc</span>
+          </button>
+
+          <button onclick="hidePersonnelSection()" class="px-2.5 py-1.5 text-xs text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg font-semibold transition">
+            ✕ Thu gọn
           </button>
         </div>
 
@@ -301,12 +291,12 @@
       <!-- Result count bar -->
       <div class="px-4 py-2 bg-white border-b border-slate-100 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
         <span id="tableCountInfo">Hiển thị 0 / 0 nhân sự</span>
-        <span id="inlineEditHint" class="text-[11px] text-indigo-600 font-medium">💡 Nhấp đúp (double-click) vào bất kỳ ô nào để sửa trực tiếp &amp; tự động lưu, hoặc bấm ✏️ cạnh tên</span>
+        <span id="inlineEditHint" class="text-[11px] text-indigo-600 font-medium">💡 Bấm biểu tượng ✏️ để chỉnh sửa &amp; tự động lưu lên Đám mây</span>
       </div>
 
-      <!-- Table -->
+      <!-- Modern 6-Column Card Table -->
       <div class="table-wrapper">
-        <table class="hr-table text-xs">
+        <table class="hr-card-table text-xs">
           <thead>
             <tr id="tableHeaderRow"></tr>
           </thead>
@@ -317,8 +307,8 @@
       <!-- Empty state -->
       <div id="emptyState" class="hidden py-12 px-4 text-center text-slate-500">
         <div class="text-4xl mb-2">📋</div>
-        <p class="font-semibold text-sm text-slate-700" data-i18n="emptyTitle">Chưa có dữ liệu nhân sự</p>
-        <p class="text-xs mt-1 text-slate-400" data-i18n="emptyDesc">Bấm "Thêm mới", "Nhập Excel", hoặc cấu hình Google Sheet để bắt đầu.</p>
+        <p class="font-semibold text-sm text-slate-700" data-i18n="emptyTitle">Không có nhân sự phù hợp</p>
+        <p class="text-xs mt-1 text-slate-400" data-i18n="emptyDesc">Chọn bộ lọc khác hoặc bấm "Thêm mới" / "Nhập Excel".</p>
       </div>
     </section>
   </main>
@@ -554,6 +544,21 @@
     </div>
   </div>
 
+  <!-- MODAL: RENEWAL ROADMAP (XEM LỘ TRÌNH GIA HẠN) -->
+  <div id="roadmapModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#8B1D24] text-white flex items-center justify-between">
+        <h3 id="roadmapTitle" class="font-bold text-sm sm:text-base">📅 Lộ trình gia hạn hồ sơ</h3>
+        <button onclick="document.getElementById('roadmapModal').classList.add('hidden')" class="text-white/80 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="roadmapBody" class="p-5 overflow-y-auto space-y-3 text-xs text-slate-700"></div>
+      <div class="px-5 py-3 border-t border-slate-200 flex items-center justify-between">
+        <button id="roadmapEditBtn" class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold">✏️ Sửa hồ sơ này</button>
+        <button onclick="document.getElementById('roadmapModal').classList.add('hidden')" class="px-4 py-1.5 rounded-lg bg-[#8B1D24] text-white text-xs font-semibold">Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFICATION -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] space-y-2 max-w-sm"></div>
 
@@ -612,6 +617,8 @@
     let records = [];
     let currentLang = localStorage.getItem(STORAGE_KEY_LANG) || "bi";
     let isViewOnly = false;
+    let isPersonnelVisible = false;
+    let selectedKpiCard = null;
     let viewCsvUrl = "";
     let countryChartInstance = null;
     let laborChartInstance = null;
@@ -669,7 +676,17 @@
       btnBackupJson: { vi: "Sao lưu JSON", ko: "JSON 백업", bi: "Sao lưu JSON" },
       btnRestoreJson: { vi: "Khôi phục JSON", ko: "JSON 복원", bi: "Khôi phục JSON" },
       btnDemo: { vi: "Dữ liệu mẫu", ko: "샘플 데이터", bi: "Dữ liệu mẫu | 샘플" },
-      emptyTitle: { vi: "Chưa có dữ liệu nhân sự", ko: "등록된 인원 데이터가 없습니다", bi: "Chưa có dữ liệu | 데이터 없음" },
+      selectKpiTitle: {
+        vi: "Chọn 1 trong 4 thẻ KPI ở trên để xem danh sách nhân sự chi tiết",
+        ko: "상단 4개 KPI 카드 중 하나를 선택하면 상세 인원 목록이 표시됩니다",
+        bi: "Chọn 1 trong 4 thẻ KPI ở trên để xem danh sách nhân sự | 상단 KPI 카드를 클릭하여 목록 보기"
+      },
+      selectKpiSub: {
+        vi: "(Tổng nhân sự · Khẩn/Quá hạn · Sắp hết hạn · Bình thường — hoặc bấm trực tiếp vào biểu đồ / cảnh báo)",
+        ko: "(총 인원 · 긴급/만료 · 만료 임박 · 정상 — 또는 차트/알림 클릭)",
+        bi: "(Tổng nhân sự · Khẩn/Quá hạn · Sắp hết hạn · Bình thường)"
+      },
+      emptyTitle: { vi: "Không có nhân sự phù hợp", ko: "조건에 맞는 인원이 없습니다", bi: "Không có nhân sự phù hợp | 데이터 없음" },
       emptyDesc: { vi: "Bấm \"Thêm mới\", \"Nhập Excel\", hoặc cấu hình Google Sheet để bắt đầu.", ko: "\"신규 추가\", \"엑셀 가져오기\" 또는 구글 시트를 연결하세요.", bi: "Bấm Thêm mới hoặc Nhập Excel để bắt đầu." }
     };
 
@@ -1660,11 +1677,33 @@
     }
 
     // =========================================================================
-    // 9. FILTERING, KPI, CHARTS & TABLE RENDERING
+    // 9. FILTERING, KPI, CHARTS & MODERN 6-COLUMN CARD TABLE RENDERING
     // =========================================================================
+    function showPersonnelSection() {
+      isPersonnelVisible = true;
+      document.getElementById("personnelSection").classList.remove("hidden");
+      document.getElementById("selectKpiPrompt").classList.add("hidden");
+    }
+
+    function hidePersonnelSection() {
+      isPersonnelVisible = false;
+      selectedKpiCard = null;
+      document.getElementById("personnelSection").classList.add("hidden");
+      document.getElementById("selectKpiPrompt").classList.remove("hidden");
+      renderKPIs();
+    }
+
     function filterByStatus(status) {
+      // Toggle collapse if clicking the same active KPI card again
+      if (isPersonnelVisible && selectedKpiCard === status && document.getElementById("countryFilter").value === "ALL" && document.getElementById("laborFilter").value === "ALL" && !document.getElementById("searchInput").value) {
+        hidePersonnelSection();
+        return;
+      }
+      selectedKpiCard = status;
       document.getElementById("statusFilter").value = status;
+      showPersonnelSection();
       applyFilters();
+      document.getElementById("personnelSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function resetFilters() {
@@ -1672,6 +1711,7 @@
       document.getElementById("statusFilter").value = "ALL";
       document.getElementById("countryFilter").value = "ALL";
       document.getElementById("laborFilter").value = "ALL";
+      selectedKpiCard = "ALL";
       applyFilters();
     }
 
@@ -1720,7 +1760,7 @@
       document.getElementById("countWarning").textContent = warning;
       document.getElementById("countNormal").textContent = normal;
 
-      const activeStatus = document.getElementById("statusFilter").value;
+      const activeStatus = isPersonnelVisible ? document.getElementById("statusFilter").value : null;
       ["ALL", "URGENT", "WARNING", "NORMAL"].forEach(st => {
         const el = document.getElementById("kpi-" + st);
         if (st === activeStatus) el.classList.add("ring-2", "ring-[#8B1D24]");
@@ -1758,8 +1798,12 @@
             if (elements.length > 0) {
               const label = sortedCountries[elements[0].index][0];
               const cf = document.getElementById("countryFilter");
-              cf.value = (cf.value === label) ? "ALL" : label;
+              cf.value = (cf.value === label && isPersonnelVisible) ? "ALL" : label;
+              document.getElementById("statusFilter").value = "ALL";
+              selectedKpiCard = null;
+              showPersonnelSection();
               applyFilters();
+              document.getElementById("personnelSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
             }
           },
           plugins: {
@@ -1806,8 +1850,12 @@
             if (elements.length > 0) {
               const key = nonZeroKeys[elements[0].index];
               const lf = document.getElementById("laborFilter");
-              lf.value = (lf.value === key) ? "ALL" : key;
+              lf.value = (lf.value === key && isPersonnelVisible) ? "ALL" : key;
+              document.getElementById("statusFilter").value = "ALL";
+              selectedKpiCard = null;
+              showPersonnelSection();
               applyFilters();
+              document.getElementById("personnelSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
             }
           },
           plugins: {
@@ -1824,16 +1872,19 @@
 
     function renderTableHeader() {
       const tr = document.getElementById("tableHeaderRow");
-      let html = "";
-      STANDARD_HEADERS.forEach((h, idx) => {
-        let stickyClass = idx === 0 ? "sticky-col-1" : (idx === 1 ? "sticky-col-2" : "");
-        let label = h;
-        if (currentLang === "ko") label = HEADER_LABELS_KO[h] || h;
-        else if (currentLang === "bi") label = `${h}<br><span class="font-normal text-[10px] text-rose-200">${HEADER_LABELS_KO[h] || ""}</span>`;
-        html += `<th class="px-3 py-2 text-left text-[11px] font-bold ${stickyClass}">${label}</th>`;
-      });
+      const cols = [
+        { vi: "NHÂN SỰ & CHỨC DANH", ko: "인원 및 직책", icon: "" },
+        { vi: "HỘ CHIẾU (PASSPORT)", ko: "여권 (PASSPORT)", icon: "📖 " },
+        { vi: "GPLĐ / MIỄN GPLĐ", ko: "노동허가서 / 면제", icon: "💼 " },
+        { vi: "THẺ TẠM TRÚ (TRC)", ko: "임시거주증 (TRC)", icon: "🪪 " },
+        { vi: "CẢNH BÁO & ĐÁNH GIÁ", ko: "알림 및 평가", icon: "" }
+      ];
+      let html = cols.map(c => {
+        const label = currentLang === "ko" ? c.ko : (currentLang === "bi" ? `${c.vi} <span class="font-normal text-[10px] text-slate-400">(${c.ko})</span>` : c.vi);
+        return `<th class="text-left">${c.icon}${label}</th>`;
+      }).join("");
       if (!isViewOnly) {
-        html += `<th class="px-3 py-2 text-center text-[11px] font-bold">THAO TÁC</th>`;
+        html += `<th class="text-center">${currentLang === "ko" ? "작업" : "THAO TÁC"}</th>`;
       }
       tr.innerHTML = html;
     }
@@ -1862,8 +1913,10 @@
       document.getElementById("statusFilter").value = "ALL";
       document.getElementById("countryFilter").value = "ALL";
       document.getElementById("laborFilter").value = "ALL";
+      selectedKpiCard = null;
+      showPersonnelSection();
       applyFilters();
-      document.querySelector(".table-wrapper")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("personnelSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     function renderLegalAlerts() {
@@ -1908,9 +1961,243 @@
       }).join("");
     }
 
+    function getCountryBadgeHtml(country) {
+      const c = cleanText(country);
+      if (!c) return "";
+      const low = c.toLowerCase();
+      let code = "🌐", cls = "bg-slate-100 text-slate-700 border-slate-200";
+      if (low.includes("hàn") || low.includes("korea")) { code = "KR"; cls = "bg-blue-50 text-blue-700 border-blue-200"; }
+      else if (low.includes("bangladesh")) { code = "BD"; cls = "bg-emerald-50 text-emerald-700 border-emerald-200"; }
+      else if (low.includes("nhật") || low.includes("japan")) { code = "JP"; cls = "bg-rose-50 text-rose-700 border-rose-200"; }
+      else if (low.includes("thái") || low.includes("thai")) { code = "TH"; cls = "bg-amber-50 text-amber-700 border-amber-200"; }
+      else if (low.includes("trung") || low.includes("china")) { code = "CN"; cls = "bg-red-50 text-red-700 border-red-200"; }
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-semibold ${cls}"><span class="text-[10px] font-bold opacity-80">${code}</span> ${escapeHtml(c)}</span>`;
+    }
+
+    function getLaborBadgeHtml(rec) {
+      const type = getLaborType(rec);
+      if (type === "EXEMPT_WP") return `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold bg-purple-50 text-purple-700 border-purple-200">${currentLang === "ko" ? "허가서 면제" : "Miễn GPLĐ"}</span>`;
+      if (type === "DEPENDENT") return `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold bg-orange-50 text-orange-700 border-orange-200">${currentLang === "ko" ? "동반가족" : "Phụ thuộc"}</span>`;
+      if (type === "HAS_WP") return `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold bg-slate-100 text-slate-700 border-slate-200">${currentLang === "ko" ? "주요 근로자" : "Lao động chính"}</span>`;
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold bg-slate-100 text-slate-600 border-slate-200">${currentLang === "ko" ? "근로자" : "Lao động chính"}</span>`;
+    }
+
+    function computeProgressPercent(issueISO, expiryISO, docType) {
+      const rem = daysRemaining(expiryISO);
+      if (rem === null) return 0;
+      if (rem <= 0) return 4;
+      if (issueISO && expiryISO) {
+        const start = new Date(issueISO);
+        const end = new Date(expiryISO);
+        const totalDays = Math.max(1, Math.round((end - start) / 86400000));
+        return Math.max(6, Math.min(100, Math.round((rem / totalDays) * 100)));
+      }
+      const fallbackMax = docType === "PASSPORT" ? 3650 : 730;
+      return Math.max(6, Math.min(100, Math.round((rem / fallbackMax) * 100)));
+    }
+
+    function buildDocCardHtml({ docNo, issueISO, expiryISO, docType, rec, emptyTitle, emptySub, missingNoLabel, customTitle, isDependentSkip }) {
+      if (isDependentSkip) {
+        return `<div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-3.5 py-3 text-[11px] text-slate-400 text-center">Diện phụ thuộc<br><span class="text-[10px]">Không cần GPLĐ</span></div>`;
+      }
+      if (!docNo && !expiryISO && !customTitle) {
+        return `
+          <div class="rounded-xl border border-dashed border-rose-300 bg-rose-50/50 px-3.5 py-2.5 min-w-[205px]">
+            <div class="text-rose-700 font-semibold text-xs flex items-center gap-1"><span>ⓘ</span> ${escapeHtml(emptyTitle || "Chưa có dữ liệu")}</div>
+            <div class="text-[11px] text-rose-500 mt-0.5">${escapeHtml(emptySub || "Cần bổ sung hồ sơ")}</div>
+          </div>`;
+      }
+
+      const info = getDocAlertLevel(expiryISO, docType, rec);
+      const pct = computeProgressPercent(issueISO, expiryISO, docType);
+
+      let cardBorder = "border-slate-200/90 bg-white";
+      let pillCls = "bg-emerald-50 text-emerald-700 border border-emerald-200/70";
+      let barCls = "bg-emerald-500";
+      let trackCls = "bg-emerald-100";
+
+      if (info.level === "URGENT") {
+        cardBorder = "border-rose-200 bg-rose-50/30";
+        pillCls = "bg-rose-100 text-rose-700 border border-rose-200";
+        barCls = "bg-rose-500";
+        trackCls = "bg-rose-100";
+      } else if (info.level === "WARNING") {
+        cardBorder = "border-amber-200/90 bg-amber-50/20";
+        pillCls = "bg-amber-100/80 text-amber-800 border border-amber-200";
+        barCls = "bg-amber-400";
+        trackCls = "bg-amber-100";
+      } else if (docType === "WP" || docType === "TRC") {
+        // Warm subtle accent for normal WP/TRC matching reference visual hierarchy when < 365 days
+        if (info.days !== null && info.days <= 365) {
+          cardBorder = "border-amber-200/70 bg-amber-50/15";
+          pillCls = "bg-amber-100/70 text-amber-800";
+          barCls = "bg-amber-400";
+          trackCls = "bg-amber-100";
+        }
+      }
+
+      const titleHtml = customTitle
+        ? `<span class="font-bold text-slate-800 text-xs">${escapeHtml(customTitle)}</span>`
+        : (docNo
+            ? `<span class="font-bold text-slate-800 text-xs">${escapeHtml(docNo)}</span>`
+            : `<span class="italic font-semibold text-rose-600 text-xs">${escapeHtml(missingNoLabel || "Chưa nhập số")}</span>`);
+
+      const pillText = info.days === null
+        ? "Chưa có hạn"
+        : (info.days < 0 ? `Quá ${Math.abs(info.days)} ngày` : `Còn ${info.days} ngày`);
+
+      const issueStr = issueISO ? formatISOToDMY(issueISO) : "—";
+      const expiryStr = expiryISO ? formatISOToDMY(expiryISO) : "—";
+
+      return `
+        <div title="${escapeHtml(info.lawHint || "")}" class="rounded-xl border ${cardBorder} px-3.5 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] min-w-[210px]">
+          <div class="flex items-center justify-between gap-2">
+            <div class="truncate">${titleHtml}</div>
+            <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold ${pillCls}">${pillText}</span>
+          </div>
+          <div class="mt-1.5 text-[11px] text-slate-500">
+            <span>${issueStr}</span> <span class="mx-1 text-slate-300">&rarr;</span> <strong class="text-slate-800">${expiryStr}</strong>
+          </div>
+          <div class="mt-2 h-1.5 w-full rounded-full ${trackCls} overflow-hidden">
+            <div class="h-full rounded-full ${barCls}" style="width: ${pct}%"></div>
+          </div>
+        </div>`;
+    }
+
+    function getNearestExpiryDays(rec) {
+      const list = [
+        daysRemaining(rec["NGÀY HẾT HẠN TRC"]),
+        daysRemaining(rec["NGÀY HẾT HẠN GPLĐ"]),
+        daysRemaining(rec["NGÀY HẾT HẠN HỘ CHIẾU"])
+      ].filter(d => d !== null);
+      return list.length > 0 ? Math.min(...list) : 99999;
+    }
+
+    function buildAlertAssessmentHtml(rec, originalIndex) {
+      const status = getRecordStatus(rec);
+      const nearestDays = getNearestExpiryDays(rec);
+      const laborType = getLaborType(rec);
+      const missingBadges = [];
+
+      if (laborType !== "DEPENDENT" && laborType !== "EXEMPT_WP" && !cleanText(rec["SỐ GPLĐ"]) && !rec["NGÀY HẾT HẠN GPLĐ"]) {
+        missingBadges.push("Thiếu dữ liệu GPLĐ");
+      }
+      if (!cleanText(rec["SỐ THẺ TRC"])) {
+        missingBadges.push("Thiếu số thẻ TRC");
+      }
+      if (!cleanText(rec["SỐ HỘ CHIẾU"])) {
+        missingBadges.push("Thiếu số hộ chiếu");
+      }
+
+      let mainBadge = "";
+      if (status === "URGENT") {
+        const txt = nearestDays < 0 ? `QUÁ HẠN (${Math.abs(nearestDays)} ngày)` : `KHẨN CẤP (${nearestDays} ngày)`;
+        mainBadge = `<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold text-[11px] shadow-sm"><span>🚨</span> ${txt}</div>`;
+      } else if (status === "WARNING") {
+        mainBadge = `<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-200 font-semibold text-[11px]"><span>🕒</span> Sắp hạn (${nearestDays} ngày)</div>`;
+      } else if (nearestDays < 99999) {
+        const cls = nearestDays <= 365 ? "bg-amber-50 text-amber-900 border-amber-200/80" : "bg-emerald-50 text-emerald-800 border-emerald-200/80";
+        mainBadge = `<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-semibold text-[11px] ${cls}"><span>🕒</span> Đến hạn sau ${nearestDays} ngày</div>`;
+      } else {
+        mainBadge = `<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 font-semibold text-[11px]">Chưa có ngày hết hạn</div>`;
+      }
+
+      const missingHtml = missingBadges.map(m =>
+        `<div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200/80 text-amber-800 text-[11px] font-medium"><span>⚠️</span> ${m}</div>`
+      ).join("");
+
+      return `
+        <div class="flex flex-col items-start gap-1.5 min-w-[165px]">
+          ${mainBadge}
+          ${missingHtml}
+          <button onclick="openRoadmapModal(${originalIndex})" class="text-[11px] font-semibold text-blue-600 hover:text-blue-800 hover:underline mt-0.5">
+            Xem lộ trình gia hạn &rsaquo;
+          </button>
+        </div>`;
+    }
+
+    function openRoadmapModal(index) {
+      const rec = records[index];
+      if (!rec) return;
+      document.getElementById("roadmapTitle").textContent = `📅 Lộ trình gia hạn — ${rec["HỌ VÀ TÊN"]}`;
+      const editBtn = document.getElementById("roadmapEditBtn");
+      if (isViewOnly) {
+        editBtn.classList.add("hidden");
+      } else {
+        editBtn.classList.remove("hidden");
+        editBtn.onclick = () => {
+          document.getElementById("roadmapModal").classList.add("hidden");
+          openPersonModal(index);
+        };
+      }
+
+      const pp = getDocAlertLevel(rec["NGÀY HẾT HẠN HỘ CHIẾU"], "PASSPORT", rec);
+      const wp = getDocAlertLevel(rec["NGÀY HẾT HẠN GPLĐ"], "WP", rec);
+      const trc = getDocAlertLevel(rec["NGÀY HẾT HẠN TRC"], "TRC", rec);
+      const alreadyExt = cleanText(rec["GIA HẠN"]).toUpperCase() === "X";
+
+      const badgeFor = (lvl, d) => {
+        if (d === null) return `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 font-semibold">Chưa có ngày</span>`;
+        if (lvl === "URGENT") return `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">${d < 0 ? `Quá ${Math.abs(d)} ngày` : `Còn ${d} ngày`}</span>`;
+        if (lvl === "WARNING") return `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Còn ${d} ngày</span>`;
+        return `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Còn ${d} ngày</span>`;
+      };
+
+      const shiftDate = (iso, deltaDays) => {
+        if (!iso) return "—";
+        const dt = new Date(iso);
+        dt.setDate(dt.getDate() + deltaDays);
+        return formatISOToDMY(dt.toISOString().slice(0, 10));
+      };
+
+      document.getElementById("roadmapBody").innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="font-bold text-slate-800 text-sm">${escapeHtml(rec["HỌ VÀ TÊN"])}</div>
+            <div class="text-slate-500 text-[11px]">${escapeHtml(rec["CHỨC DANH CÔNG VIỆC"] || "—")} · ${escapeHtml(rec["VỊ TRÍ CÔNG VIỆC"] || "—")} · ${escapeHtml(rec["QUỐC TỊCH"] || "—")}</div>
+          </div>
+          <div>${getLaborBadgeHtml(rec)}</div>
+        </div>
+
+        <div class="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-800">1. Hộ chiếu: ${escapeHtml(rec["SỐ HỘ CHIẾU"] || "Chưa nhập")}</span>
+            ${badgeFor(pp.level, pp.days)}
+          </div>
+          <div class="text-slate-500">Hết hạn: <strong class="text-slate-800">${formatISOToDMY(rec["NGÀY HẾT HẠN HỘ CHIẾU"]) || "—"}</strong></div>
+          <div class="text-[11px] text-slate-600">${escapeHtml(pp.lawHint || "Cần bổ sung ngày hết hạn hộ chiếu.")}</div>
+        </div>
+
+        <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/30 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-800">2. GPLĐ / Miễn GPLĐ: ${escapeHtml(rec["SỐ GPLĐ"] || (getLaborType(rec) === "EXEMPT_WP" ? "Miễn GPLĐ" : "Chưa có"))}</span>
+            ${badgeFor(wp.level, wp.days)}
+          </div>
+          <div class="text-slate-500">Hết hạn: <strong class="text-slate-800">${formatISOToDMY(rec["NGÀY HẾT HẠN GPLĐ"]) || "—"}</strong></div>
+          ${rec["NGÀY HẾT HẠN GPLĐ"] ? `<div class="text-[11px] text-indigo-800 font-medium">📌 Cửa sổ nộp theo NĐ 393/2026/NĐ-CP: từ <strong>${shiftDate(rec["NGÀY HẾT HẠN GPLĐ"], -90)}</strong> đến muộn nhất <strong>${shiftDate(rec["NGÀY HẾT HẠN GPLĐ"], -14)}</strong> (trước ít nhất 10 ngày làm việc).</div>` : ""}
+          ${alreadyExt ? `<div class="text-[11px] text-rose-700 font-bold">⚠️ Nhân sự đã có dấu GIA HẠN (1 lần) — theo NĐ 393/2026/NĐ-CP lần tới bắt buộc làm thủ tục CẤP MỚI.</div>` : ""}
+          <div class="text-[11px] text-slate-600">${escapeHtml(wp.lawHint || "Kiểm tra lại thông tin GPLĐ.")}</div>
+        </div>
+
+        <div class="p-3.5 rounded-xl border border-sky-200 bg-sky-50/30 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-800">3. Thẻ tạm trú (TRC): ${escapeHtml(rec["SỐ THẺ TRC"] || "Chưa nhập số thẻ")}</span>
+            ${badgeFor(trc.level, trc.days)}
+          </div>
+          <div class="text-slate-500">Hết hạn: <strong class="text-slate-800">${formatISOToDMY(rec["NGÀY HẾT HẠN TRC"]) || "—"}</strong></div>
+          ${rec["NGÀY HẾT HẠN TRC"] ? `<div class="text-[11px] text-sky-900 font-medium">📌 Mốc khuyến nghị nộp gia hạn TRC: trước ngày <strong>${shiftDate(rec["NGÀY HẾT HẠN TRC"], -30)}</strong> (sau khi đã có kết quả GPLĐ).</div>` : ""}
+          <div class="text-[11px] text-slate-600">${escapeHtml(trc.lawHint || "Cần bổ sung thông tin thẻ tạm trú.")}</div>
+        </div>
+      `;
+      document.getElementById("roadmapModal").classList.remove("hidden");
+    }
+
     function renderTable() {
       renderTableHeader();
       const filtered = getFilteredRecords();
+      // Sort urgent / nearest expiry to the top
+      filtered.sort((a, b) => getNearestExpiryDays(a.rec) - getNearestExpiryDays(b.rec));
+
       const tbody = document.getElementById("tableBody");
       const emptyEl = document.getElementById("emptyState");
 
@@ -1923,42 +2210,81 @@
       }
       emptyEl.classList.add("hidden");
 
-      const expiryColMap = {
-        "NGÀY HẾT HẠN HỘ CHIẾU": "PASSPORT",
-        "NGÀY HẾT HẠN GPLĐ": "WP",
-        "NGÀY HẾT HẠN TRC": "TRC"
-      };
       tbody.innerHTML = filtered.map(({ rec, originalIndex }) => {
-        let cells = STANDARD_HEADERS.map((h, idx) => {
-          const stickyClass = idx === 0 ? "sticky-col-1 font-semibold text-slate-500" : (idx === 1 ? "sticky-col-2 font-bold text-slate-800" : "");
-          let content = "";
-          if (idx === 1 && !isViewOnly) {
-            content = `<div class="flex items-center justify-between gap-1.5"><span>${escapeHtml(rec[h] || "")}</span><button onclick="event.stopPropagation(); openPersonModal(${originalIndex})" class="px-1.5 py-0.5 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px]" title="Sửa toàn bộ hồ sơ">✏️</button></div>`;
-          } else if (expiryColMap[h]) {
-            content = formatExpiryCell(rec[h], expiryColMap[h], rec);
-          } else if (DATE_COL_SET.has(h)) {
-            content = rec[h] ? escapeHtml(formatISOToDMY(rec[h])) : `<span class="text-slate-300">—</span>`;
-          } else if (h === "CẤP MỚI" || h === "CẤP LẠI" || h === "GIA HẠN") {
-            content = rec[h] ? `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-200 font-bold text-slate-700">${escapeHtml(rec[h])}</span>` : `<span class="text-slate-200">·</span>`;
-          } else {
-            content = escapeHtml(rec[h] || "");
-          }
-          const editableAttrs = (!isViewOnly && idx > 0)
-            ? ` ondblclick="startInlineEdit(this, ${originalIndex}, '${h}')" title="Nhấp đúp để sửa trực tiếp" class="px-3 py-2 cursor-pointer hover:bg-amber-50/70 ${stickyClass}"`
-            : ` class="px-3 py-2 ${stickyClass}"`;
-          return `<td${editableAttrs}>${content}</td>`;
-        }).join("");
+        const status = getRecordStatus(rec);
+        const isUrgent = status === "URGENT";
+        const laborType = getLaborType(rec);
+        const sttCls = isUrgent ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600";
+        const roleLine = [rec["CHỨC DANH CÔNG VIỆC"], rec["VỊ TRÍ CÔNG VIỆC"]].filter(Boolean).join(" • ");
 
-        if (!isViewOnly) {
-          cells += `
-            <td class="px-3 py-2 text-center">
-              <div class="inline-flex items-center gap-1">
-                <button onclick="openPersonModal(${originalIndex})" class="px-2 py-1 rounded bg-sky-50 hover:bg-sky-100 text-sky-700 font-semibold" title="Sửa">✏️</button>
-                <button onclick="deletePerson(${originalIndex})" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold" title="Xóa">🗑️</button>
+        const col1 = `
+          <div class="flex items-start gap-3 min-w-[225px]">
+            <div class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold mt-0.5 ${sttCls}">${escapeHtml(rec["STT"] || originalIndex + 1)}</div>
+            <div class="space-y-1">
+              <div class="font-bold text-slate-900 text-[13px] leading-snug">${escapeHtml(rec["HỌ VÀ TÊN"])}</div>
+              ${roleLine ? `<div class="text-[11px] text-slate-500">${escapeHtml(roleLine)}</div>` : ""}
+              ${rec["NĂM SINH"] ? `<div class="text-[11px] text-slate-400">NS: ${formatISOToDMY(rec["NĂM SINH"])}</div>` : ""}
+              <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                ${getCountryBadgeHtml(rec["QUỐC TỊCH"])}
+                ${getLaborBadgeHtml(rec)}
               </div>
-            </td>`;
-        }
-        return `<tr>${cells}</tr>`;
+            </div>
+          </div>`;
+
+        const col2 = buildDocCardHtml({
+          docNo: rec["SỐ HỘ CHIẾU"],
+          issueISO: rec["NGÀY CẤP HỘ CHIẾU"],
+          expiryISO: rec["NGÀY HẾT HẠN HỘ CHIẾU"],
+          docType: "PASSPORT",
+          rec,
+          emptyTitle: "Chưa có dữ liệu HC",
+          emptySub: "Cần bổ sung hộ chiếu",
+          missingNoLabel: "Chưa nhập số HC"
+        });
+
+        const col3 = buildDocCardHtml({
+          docNo: rec["SỐ GPLĐ"],
+          issueISO: rec["NGÀY CẤP GPLĐ"],
+          expiryISO: rec["NGÀY HẾT HẠN GPLĐ"],
+          docType: "WP",
+          rec,
+          customTitle: laborType === "EXEMPT_WP" ? "Giấy xác nhận miễn GPLĐ" : "",
+          isDependentSkip: laborType === "DEPENDENT" && !rec["SỐ GPLĐ"] && !rec["NGÀY HẾT HẠN GPLĐ"],
+          emptyTitle: "Chưa có dữ liệu",
+          emptySub: "Cần bổ sung hồ sơ",
+          missingNoLabel: "Chưa nhập số GPLĐ"
+        });
+
+        const col4 = buildDocCardHtml({
+          docNo: rec["SỐ THẺ TRC"],
+          issueISO: rec["NGÀY CẤP TRC"],
+          expiryISO: rec["NGÀY HẾT HẠN TRC"],
+          docType: "TRC",
+          rec,
+          emptyTitle: "Chưa có dữ liệu TRC",
+          emptySub: "Cần bổ sung thẻ tạm trú",
+          missingNoLabel: "Chưa nhập số thẻ"
+        });
+
+        const col5 = buildAlertAssessmentHtml(rec, originalIndex);
+
+        const col6 = isViewOnly ? "" : `
+          <td class="text-center">
+            <div class="inline-flex items-center gap-1.5">
+              <button onclick="openPersonModal(${originalIndex})" class="p-1.5 rounded-lg text-slate-500 hover:text-sky-700 hover:bg-sky-50 transition" title="Chỉnh sửa hồ sơ">✏️</button>
+              <button onclick="deletePerson(${originalIndex})" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-700 hover:bg-rose-50 transition" title="Xóa nhân sự">🗑️</button>
+            </div>
+          </td>`;
+
+        return `
+          <tr class="${isUrgent ? "row-urgent" : ""}">
+            <td>${col1}</td>
+            <td>${col2}</td>
+            <td>${col3}</td>
+            <td>${col4}</td>
+            <td>${col5}</td>
+            ${col6}
+          </tr>`;
       }).join("");
     }
 
