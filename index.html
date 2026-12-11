@@ -497,49 +497,91 @@
     </div>
   </div>
 
-  <!-- MODAL: LEGAL RULES GUIDE (LUẬT HIỆN HÀNH) -->
+  <!-- MODAL: LEGAL RULES GUIDE (LUẬT HIỆN HÀNH - SONG NGỮ VIỆT - HÀN KÍNH NGỮ) -->
   <div id="lawGuideModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-3.5 bg-[#8B1D24] text-white flex items-center justify-between">
-        <h3 class="font-bold text-sm sm:text-base">📜 Quy chuẩn cảnh báo thời hạn theo Luật Việt Nam hiện hành</h3>
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 bg-[#8B1D24] text-white flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-bold text-sm sm:text-base">📜 Quy chuẩn cảnh báo thời hạn theo Luật Việt Nam hiện hành</h3>
+          <p class="text-[11px] text-rose-100 mt-0.5">현행 베트남 법령에 따른 서류 만료 알림 기준 안내</p>
+        </div>
         <button onclick="document.getElementById('lawGuideModal').classList.add('hidden')" class="text-white/80 hover:text-white text-lg font-bold px-2">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-700">
-        <p class="text-[11px] text-slate-600">
-          Căn cứ <strong>Nghị định 393/2026/NĐ-CP</strong> (ban hành 20/10/2026, hiệu lực <strong>05/12/2026</strong>, thay thế NĐ 219/2025/NĐ-CP) về người lao động nước ngoài tại Việt Nam và <strong>Luật Xuất nhập cảnh hiện hành</strong>.
-          <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/393_2026_nd-cp_20102026-signed.signed.pdf" target="_blank" class="text-[#8B1D24] font-semibold underline ml-1">📄 Xem toàn văn NĐ 393/2026/NĐ-CP (PDF)</a>
-        </p>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-[11px]">
+          <p class="text-slate-700">
+            Căn cứ <strong>Nghị định 393/2026/NĐ-CP</strong> (ban hành 20/10/2026, hiệu lực <strong>05/12/2026</strong>, thay thế NĐ 219/2025/NĐ-CP) về người lao động nước ngoài tại Việt Nam và <strong>Luật Xuất nhập cảnh hiện hành</strong>.
+            <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/393_2026_nd-cp_20102026-signed.signed.pdf" target="_blank" class="text-[#8B1D24] font-semibold underline ml-1">📄 Xem toàn văn NĐ 393/2026/NĐ-CP (PDF)</a>
+          </p>
+          <p class="text-slate-600">
+            베트남 내 외국인 근로자에 관한 <strong>시행령 제393/2026/NĐ-CP호</strong>(2026년 10월 20일 공포, <strong>2026년 12월 5일 시행</strong>, 기존 시행령 제219/2025/NĐ-CP호 대체) 및 <strong>현행 출입국관리법</strong>에 근거하여 아래와 같이 안내드립니다.
+            <a href="https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/10/393_2026_nd-cp_20102026-signed.signed.pdf" target="_blank" class="text-[#8B1D24] font-semibold underline ml-1">📄 시행령 393/2026 원문 보기 (PDF)</a>
+          </p>
+        </div>
 
-        <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200 space-y-1">
-          <div class="font-bold text-rose-900">1. Hộ chiếu (Passport / 여권)</div>
-          <ul class="list-disc pl-5 space-y-0.5">
-            <li><span class="font-bold text-rose-700">Khẩn (Đỏ — ≤ 180 ngày / 6 tháng):</span> Không đủ điều kiện xuất nhập cảnh hoặc xin visa mới, cần làm hộ chiếu mới ngay.</li>
-            <li><span class="font-bold text-amber-700">Sắp hết hạn (Vàng — 181 đến 395 ngày):</span> Hộ chiếu phải dài hơn thời hạn TRC tối thiểu 30 ngày (thực tế thường yêu cầu còn hạn &gt; 1 năm để cấp TRC/GPLĐ). Cần lên kế hoạch đổi hộ chiếu trước khi gia hạn hồ sơ.</li>
-            <li><span class="font-bold text-emerald-700">Bình thường (Xanh — &gt; 395 ngày):</span> Đủ điều kiện làm hồ sơ dài hạn.</li>
+        <!-- 1. PASSPORT -->
+        <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 space-y-2">
+          <div class="font-bold text-rose-900 text-xs sm:text-sm">1. Hộ chiếu (Passport) | 여권 관리 기준</div>
+          <ul class="list-disc pl-5 space-y-2">
+            <li>
+              <div><span class="font-bold text-rose-700">Khẩn (Đỏ — ≤ 180 ngày / 6 tháng):</span> Không đủ điều kiện xuất nhập cảnh hoặc xin visa mới, cần làm hộ chiếu mới ngay.</div>
+              <div class="text-slate-600 mt-0.5"><span class="font-semibold text-rose-700">긴급 (적색 — 잔여 180일/6개월 이하):</span> 출입국 및 신규 비자 신청 요건에 미달하므로 즉시 여권을 재발급받으시기 바랍니다.</div>
+            </li>
+            <li>
+              <div><span class="font-bold text-amber-700">Sắp hết hạn (Vàng — 181 đến 395 ngày):</span> Hộ chiếu phải dài hơn thời hạn TRC tối thiểu 30 ngày (thực tế thường yêu cầu còn hạn &gt; 1 năm để cấp TRC/GPLĐ). Cần lên kế hoạch đổi hộ chiếu trước khi gia hạn hồ sơ.</div>
+              <div class="text-slate-600 mt-0.5"><span class="font-semibold text-amber-700">만료 임박 (황색 — 잔여 181일~395일):</span> 여권 유효기간은 임시거주증(TRC) 만료일보다 최소 30일 이상 길어야 합니다(실무상 TRC·노동허가서 발급 시 보통 1년 이상 잔여 기간을 요구합니다). 서류 연장 전에 미리 여권 갱신을 계획하시기 바랍니다.</div>
+            </li>
+            <li>
+              <div><span class="font-bold text-emerald-700">Bình thường (Xanh — &gt; 395 ngày):</span> Đủ điều kiện làm hồ sơ dài hạn.</div>
+              <div class="text-slate-600 mt-0.5"><span class="font-semibold text-emerald-700">정상 (녹색 — 잔여 395일 초과):</span> 장기 체류 및 취업 서류 진행에 안전한 상태입니다.</div>
+            </li>
           </ul>
         </div>
 
-        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
-          <div class="font-bold text-amber-900">2. Giấy phép lao động / Miễn GPLĐ (Work Permit / 노동허가서 — NĐ 393/2026/NĐ-CP)</div>
-          <ul class="list-disc pl-5 space-y-0.5">
-            <li><span class="font-bold text-rose-700">Khẩn (Đỏ — &lt; 14 ngày lịch / 10 ngày làm việc hoặc Quá hạn):</span> Theo NĐ 393/2026/NĐ-CP, hồ sơ gia hạn phải nộp <strong>trước ít nhất 10 ngày làm việc nhưng không quá 90 ngày</strong> trước ngày hết hạn. Nộp trễ hoặc để quá hạn sẽ buộc làm thủ tục <strong>cấp mới</strong> và có nguy cơ bị xử phạt hành chính.</li>
-            <li><span class="font-bold text-amber-700">Cửa sổ nộp gia hạn (Vàng — 14 đến 90 ngày):</span> Nằm trong khung pháp định nộp hồ sơ gia hạn (Mẫu số 03 Phụ lục I, <strong>không còn bắt buộc giấy khám sức khỏe</strong> khi gia hạn; thời gian giải quyết rút ngắn còn <strong>05 ngày làm việc</strong>).</li>
-            <li><span class="font-bold text-indigo-700">Lưu ý số lần gia hạn:</span> GPLĐ chỉ được <strong>gia hạn tối đa 01 lần</strong> (tối đa 02 năm). Nếu cột <code>GIA HẠN</code> đã đánh dấu <code>X</code>, lần hết hạn tiếp theo bắt buộc phải làm thủ tục <strong>CẤP MỚI</strong>.</li>
-            <li><span class="font-bold text-emerald-700">Bình thường (Xanh — &gt; 90 ngày):</span> Còn hạn an toàn.</li>
+        <!-- 2. WORK PERMIT -->
+        <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+          <div class="font-bold text-amber-900 text-xs sm:text-sm">2. Giấy phép lao động / Miễn GPLĐ (NĐ 393/2026/NĐ-CP) | 노동허가서 및 면제 확인서 기준</div>
+          <ul class="list-disc pl-5 space-y-2">
+            <li>
+              <div><span class="font-bold text-rose-700">Khẩn (Đỏ — &lt; 14 ngày lịch / 10 ngày làm việc hoặc Quá hạn):</span> Theo NĐ 393/2026/NĐ-CP, hồ sơ gia hạn phải nộp <strong>trước ít nhất 10 ngày làm việc nhưng không quá 90 ngày</strong> trước ngày hết hạn. Nộp trễ hoặc để quá hạn sẽ buộc làm thủ tục <strong>cấp mới</strong> và có nguy cơ bị xử phạt hành chính.</div>
+              <div class="text-slate-600 mt-0.5"><span class="font-semibold text-rose-700">긴급 (적색 — 잔여 14일/영업일 10일 미만 또는 만료):</span> 시행령 제393/2026/NĐ-CP호에 따라 연장 서류는 만료일 기준 <strong>최소 영업일 10일 전부터 최대 90일 전</strong> 사이에 제출하셔야 합니다. 기한을 넘기거나 만료될 경우 <strong>신규 발급</strong> 절차를 진행하셔야 하며 행정 처분 대상이 될 수 있사오니 각별히 유의하시기 바랍니다.</div>
+            </li>
+            <li>
+              <div><span class="font-bold text-amber-700">Cửa sổ nộp gia hạn (Vàng — 14 đến 90 ngày):</span> Nằm trong khung pháp định nộp hồ sơ gia hạn (Mẫu số 03 Phụ lục I, <strong>không còn bắt buộc giấy khám sức khỏe</strong> khi gia hạn; thời gian giải quyết rút ngắn còn <strong>05 ngày làm việc</strong>).</div>
+              <div class="text-slate-600 mt-0.5"><span class="font-semibold text-amber-700">연장 신청 기간 (황색 — 잔여 14일~90일):</span> 법정 연장 신청 가능 기간에 해당합니다(부록 I 제03호 서식 제출, 연장 시 <strong>건강검진서 제출 의무가 폐지</strong>되었으며 심사 기간도 <strong>영업일 5일</strong>로 단축되었습니다).</div>
+            </li>
+            <li>
+              <div><span class="font-bold text-indigo-700">Lưu ý số lần gia hạn:</span> GPLĐ chỉ được <strong>gia hạn tối đa 01 lần</strong> (tối đa 02 năm). Nếu cột <code>GIA HẠN</code> đã đánh dấu <code>X</code>, lần hết hạn tiếp theo bắt buộc phải làm thủ tục <strong>CẤP MỚI</strong>.</div>
+              <div class="text-slate-600 mt-0.5"><span class="font-semibold text-indigo-700">연장 횟수 유의사항:</span> 노동허가서는 <strong>최대 1회(최장 2년)</strong>까지만 연장이 가능합니다. <code>연장(GIA HẠN)</code> 항목에 <code>X</code> 표시가 되어 있는 경우, 다음 만료 시에는 반드시 <strong>신규 발급</strong> 절차로 진행하셔야 합니다.</div>
+            </li>
+            <li>
+              <div><span class="font-bold text-emerald-700">Bình thường (Xanh — &gt; 90 ngày):</span> Còn hạn an toàn.</div>
+              <div class="text-slate-600 mt-0.5"><span class="font-semibold text-emerald-700">정상 (녹색 — 잔여 90일 초과):</span> 유효기간이 안전하게 남아 있는 상태입니다.</div>
+            </li>
           </ul>
         </div>
 
-        <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200 space-y-1">
-          <div class="font-bold text-sky-900">3. Thẻ tạm trú (TRC / 임시거주증)</div>
-          <ul class="list-disc pl-5 space-y-0.5">
-            <li><span class="font-bold text-rose-700">Khẩn (Đỏ — ≤ 30 ngày hoặc Quá hạn):</span> Phải nộp hồ sơ gia hạn TRC ngay (xử lý 5–7 ngày làm việc). Quá hạn dù 1 ngày sẽ bị xử phạt vi phạm hành chính về cư trú.</li>
-            <li><span class="font-bold text-amber-700">Sắp hết hạn (Vàng — 31 đến 90 ngày):</span> Thực hiện đồng bộ: <strong>Gia hạn GPLĐ trước &rarr; Sau đó gia hạn TRC</strong> (thời hạn TRC LĐ1/LĐ2 tối đa 02 năm, ngắn hơn hộ chiếu ít nhất 30 ngày).</li>
-            <li><span class="font-bold text-emerald-700">Bình thường (Xanh — &gt; 90 ngày):</span> Còn hạn an toàn.</li>
+        <!-- 3. TRC -->
+        <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-2">
+          <div class="font-bold text-sky-900 text-xs sm:text-sm">3. Thẻ tạm trú (TRC) | 임시거주증(TRC) 관리 기준</div>
+          <ul class="list-disc pl-5 space-y-2">
+            <li>
+              <div><span class="font-bold text-rose-700">Khẩn (Đỏ — ≤ 30 ngày hoặc Quá hạn):</span> Phải nộp hồ sơ gia hạn TRC ngay (xử lý 5–7 ngày làm việc). Quá hạn dù 1 ngày sẽ bị xử phạt vi phạm hành chính về cư trú.</div>
+              <div class="text-slate-600 mt-0.5"><span class="font-semibold text-rose-700">긴급 (적색 — 잔여 30일 이하 또는 만료):</span> 즉시 임시거주증 연장 서류를 접수하시기 바랍니다(심사 기간 영업일 5~7일 소요). 단 하루라도 초과 체류 시 출입국관리법상 행정 과태료가 부과되오니 주의하시기 바랍니다.</div>
+            </li>
+            <li>
+              <div><span class="font-bold text-amber-700">Sắp hết hạn (Vàng — 31 đến 90 ngày):</span> Thực hiện đồng bộ: <strong>Gia hạn GPLĐ trước &rarr; Sau đó gia hạn TRC</strong> (thời hạn TRC LĐ1/LĐ2 tối đa 02 năm, ngắn hơn hộ chiếu ít nhất 30 ngày).</div>
+              <div class="text-slate-600 mt-0.5"><span class="font-semibold text-amber-700">만료 임박 (황색 — 잔여 31일~90일):</span> <strong>노동허가서 연장 완료 &rarr; 임시거주증 연장</strong> 순서로 연계 진행하시기 바랍니다(LĐ1·LĐ2 임시거주증 유효기간은 최장 2년이며, 여권 만료일보다 최소 30일 짧게 발급됩니다).</div>
+            </li>
+            <li>
+              <div><span class="font-bold text-emerald-700">Bình thường (Xanh — &gt; 90 ngày):</span> Còn hạn an toàn.</div>
+              <div class="text-slate-600 mt-0.5"><span class="font-semibold text-emerald-700">정상 (녹색 — 잔여 90일 초과):</span> 유효기간이 안전하게 남아 있는 상태입니다.</div>
+            </li>
           </ul>
         </div>
       </div>
       <div class="px-5 py-3 border-t border-slate-200 flex justify-end">
-        <button onclick="document.getElementById('lawGuideModal').classList.add('hidden')" class="px-4 py-1.5 rounded-lg bg-[#8B1D24] text-white text-xs font-semibold">Đã hiểu</button>
+        <button onclick="document.getElementById('lawGuideModal').classList.add('hidden')" class="px-4 py-1.5 rounded-lg bg-[#8B1D24] hover:bg-[#72151b] text-white text-xs font-semibold">Đã hiểu | 확인했습니다</button>
       </div>
     </div>
   </div>
