@@ -270,7 +270,7 @@
           </button>
 
           <button onclick="hidePersonnelSection()" class="px-2.5 py-1.5 text-xs text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-lg font-semibold transition">
-            ✕ Thu gọn
+            ✕ Thu gọn | 접기
           </button>
         </div>
 
@@ -291,7 +291,7 @@
       <!-- Result count bar -->
       <div class="px-4 py-2 bg-white border-b border-slate-100 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
         <span id="tableCountInfo">Hiển thị 0 / 0 nhân sự</span>
-        <span id="inlineEditHint" class="text-[11px] text-indigo-600 font-medium">💡 Bấm biểu tượng ✏️ để chỉnh sửa &amp; tự động lưu lên Đám mây</span>
+        <span id="inlineEditHint" class="text-[11px] text-indigo-600 font-medium">💡 Bấm biểu tượng ✏️ để chỉnh sửa &amp; tự động lưu lên Đám mây | ✏️ 클릭 시 수정 및 클라우드 자동 저장</span>
       </div>
 
       <!-- Modern 6-Column Card Table -->
@@ -596,7 +596,7 @@
       <div id="roadmapBody" class="p-5 overflow-y-auto space-y-3 text-xs text-slate-700"></div>
       <div class="px-5 py-3 border-t border-slate-200 flex items-center justify-between">
         <button id="roadmapEditBtn" class="px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-semibold">✏️ Sửa hồ sơ này</button>
-        <button onclick="document.getElementById('roadmapModal').classList.add('hidden')" class="px-4 py-1.5 rounded-lg bg-[#8B1D24] text-white text-xs font-semibold">Đóng</button>
+        <button onclick="document.getElementById('roadmapModal').classList.add('hidden')" class="px-4 py-1.5 rounded-lg bg-[#8B1D24] text-white text-xs font-semibold">Đóng | 닫기</button>
       </div>
     </div>
   </div>
@@ -813,43 +813,95 @@
       return Math.round((target - today) / (1000 * 60 * 60 * 24));
     }
 
+    // Helper for bilingual text based on currentLang ('vi', 'ko', 'bi')
+    function bi(viText, koText, sep = " | ") {
+      if (currentLang === "ko") return koText;
+      if (currentLang === "vi") return viText;
+      return `${viText}${sep}${koText}`;
+    }
+
     // Legal thresholds under current Vietnam law (Decree 393/2026/ND-CP eff. 05/12/2026 & Immigration Law)
     function getDocAlertLevel(isoDate, docType = "TRC", rec = null) {
       const days = daysRemaining(isoDate);
       if (days === null) return { level: "NONE", days: null, lawHint: "" };
 
       if (docType === "PASSPORT") {
-        if (days < 0) return { level: "URGENT", days, lawHint: "Hộ chiếu đã quá hạn — làm mới gấp" };
-        if (days <= 180) return { level: "URGENT", days, lawHint: "Còn ≤ 6 tháng (180 ngày): Không đủ điều kiện XNC/xin visa, đổi hộ chiếu ngay" };
-        if (days <= 395) return { level: "WARNING", days, lawHint: "Còn ≤ 13 tháng: Lên kế hoạch đổi hộ chiếu trước khi gia hạn TRC/GPLĐ (HC cần dài hơn TRC ≥ 30 ngày)" };
-        return { level: "NORMAL", days, lawHint: "Hộ chiếu còn hạn an toàn" };
+        if (days < 0) return {
+          level: "URGENT", days,
+          lawHint: bi("Hộ chiếu đã quá hạn — làm mới gấp", "여권이 만료되었습니다 — 즉시 재발급하시기 바랍니다")
+        };
+        if (days <= 180) return {
+          level: "URGENT", days,
+          lawHint: bi("Còn ≤ 6 tháng (180 ngày): Không đủ điều kiện XNC/xin visa, đổi hộ chiếu ngay", "잔여 6개월(180일) 이하: 출입국 및 비자 발급이 불가하오니 즉시 여권을 갱신하시기 바랍니다")
+        };
+        if (days <= 395) return {
+          level: "WARNING", days,
+          lawHint: bi("Còn ≤ 13 tháng: Lên kế hoạch đổi hộ chiếu trước khi gia hạn TRC/GPLĐ (HC cần dài hơn TRC ≥ 30 ngày)", "잔여 13개월 이하: TRC·노동허가서 연장 전 여권 갱신을 계획하시기 바랍니다 (여권은 TRC보다 최소 30일 이상 길어야 합니다)")
+        };
+        return {
+          level: "NORMAL", days,
+          lawHint: bi("Hộ chiếu còn hạn an toàn", "여권 유효기간이 안전한 상태입니다")
+        };
       }
 
       if (docType === "WP") {
         const alreadyExtended = rec && cleanText(rec["GIA HẠN"]).toUpperCase() === "X";
-        const extNote = alreadyExtended
-          ? " [⚠️ Đã gia hạn 1 lần — theo NĐ 393/2026/NĐ-CP phải làm thủ tục CẤP MỚI, không được gia hạn lần 2]"
-          : " (NĐ 393/2026: nộp trước ít nhất 10 ngày làm việc đến 90 ngày; xử lý 5 ngày làm việc, không cần giấy khám SK)";
+        const extNoteVi = alreadyExtended
+          ? " [⚠️ Đã gia hạn 1 lần — theo NĐ 393/2026/NĐ-CP phải làm thủ tục CẤP MỚI]"
+          : " (NĐ 393/2026: nộp trước 10 ngày làm việc – 90 ngày; xử lý 5 ngày làm việc, không cần giấy khám SK)";
+        const extNoteKo = alreadyExtended
+          ? " [⚠️ 1회 연장 완료 — 시행령 393/2026에 따라 반드시 신규 발급으로 진행하셔야 합니다]"
+          : " (시행령 393/2026: 만료 전 영업일 10일~90일 사이 접수, 심사 5영업일, 건강검진서 불필요)";
 
-        if (days < 0) return { level: "URGENT", days, lawHint: "GPLĐ đã quá hạn — nguy cơ xử phạt hành chính, buộc làm thủ tục CẤP MỚI" };
-        if (days < 14) return { level: "URGENT", days, lawHint: "KHẨN (< 10 ngày làm việc / 14 ngày lịch): Quá hạn nộp gia hạn theo NĐ 393/2026/NĐ-CP — xử lý gấp hoặc làm CẤP MỚI!" };
-        if (days <= 90) return { level: "WARNING", days, lawHint: (alreadyExtended ? "Sắp hết hạn GPLĐ (≤90 ngày)" : "Cửa sổ nộp gia hạn GPLĐ (10 ngày làm việc – 90 ngày)") + extNote };
-        return { level: "NORMAL", days, lawHint: "GPLĐ còn hạn an toàn" + (alreadyExtended ? " (lưu ý: đã gia hạn 1 lần, lần sau phải cấp mới)" : "") };
+        if (days < 0) return {
+          level: "URGENT", days,
+          lawHint: bi("GPLĐ đã quá hạn — nguy cơ xử phạt hành chính, buộc làm thủ tục CẤP MỚI", "노동허가서가 만료되었습니다 — 행정 처분 우려가 있사오니 즉시 신규 발급 절차를 진행하시기 바랍니다")
+        };
+        if (days < 14) return {
+          level: "URGENT", days,
+          lawHint: bi("KHẨN (< 10 ngày làm việc): Quá hạn nộp gia hạn theo NĐ 393/2026/NĐ-CP — xử lý gấp hoặc làm CẤP MỚI!", "긴급 (영업일 10일 미만): 시행령 393/2026 연장 기한이 초과되었사오니 긴급 처리 또는 신규 발급을 진행하시기 바랍니다")
+        };
+        if (days <= 90) return {
+          level: "WARNING", days,
+          lawHint: bi(
+            (alreadyExtended ? "Sắp hết hạn GPLĐ (≤90 ngày)" : "Cửa sổ nộp gia hạn GPLĐ (10 ngày làm việc – 90 ngày)") + extNoteVi,
+            (alreadyExtended ? "노동허가서 만료 임박 (90일 이하)" : "노동허가서 연장 신청 기간 (영업일 10일~90일)") + extNoteKo
+          )
+        };
+        return {
+          level: "NORMAL", days,
+          lawHint: bi(
+            "GPLĐ còn hạn an toàn" + (alreadyExtended ? " (đã gia hạn 1 lần, lần sau phải cấp mới)" : ""),
+            "노동허가서 유효기간이 안전합니다" + (alreadyExtended ? " (1회 연장 완료, 차기 만료 시 신규 발급 필요)" : "")
+          )
+        };
       }
 
       // Default: TRC
-      if (days < 0) return { level: "URGENT", days, lawHint: "TRC đã quá hạn cư trú — phạt hành chính theo ngày, xử lý gấp tại QLXNC" };
-      if (days <= 30) return { level: "URGENT", days, lawHint: "KHẨN (≤30 ngày): Nộp gia hạn TRC ngay (5–7 ngày làm việc, phải xong GPLĐ trước)" };
-      if (days <= 90) return { level: "WARNING", days, lawHint: "Sắp hết hạn TRC (31–90 ngày): Gia hạn/Cấp mới GPLĐ trước rồi làm TRC đồng bộ" };
-      return { level: "NORMAL", days, lawHint: "TRC còn hạn an toàn" };
+      if (days < 0) return {
+        level: "URGENT", days,
+        lawHint: bi("TRC đã quá hạn cư trú — phạt hành chính theo ngày, xử lý gấp tại QLXNC", "임시거주증(TRC)이 만료되었습니다 — 초과 체류 과태료가 부과되오니 출입국관리국에 즉시 조치하시기 바랍니다")
+      };
+      if (days <= 30) return {
+        level: "URGENT", days,
+        lawHint: bi("KHẨN (≤30 ngày): Nộp gia hạn TRC ngay (5–7 ngày làm việc, phải xong GPLĐ trước)", "긴급 (30일 이하): 즉시 TRC 연장 서류를 접수하시기 바랍니다 (영업일 5~7일 소요, 노동허가서 선행 필요)")
+      };
+      if (days <= 90) return {
+        level: "WARNING", days,
+        lawHint: bi("Sắp hết hạn TRC (31–90 ngày): Gia hạn/Cấp mới GPLĐ trước rồi làm TRC đồng bộ", "TRC 만료 임박 (31~90일): 노동허가서 연장·발급 완료 후 TRC 연장을 연계 진행하시기 바랍니다")
+      };
+      return {
+        level: "NORMAL", days,
+        lawHint: bi("TRC còn hạn an toàn", "임시거주증(TRC) 유효기간이 안전합니다")
+      };
     }
 
     function getRecordAlerts(rec) {
       const alerts = [];
       const checks = [
-        { col: "NGÀY HẾT HẠN HỘ CHIẾU", type: "PASSPORT", label: "Hộ chiếu (여권)" },
-        { col: "NGÀY HẾT HẠN GPLĐ", type: "WP", label: "GPLĐ (노동허가서)" },
-        { col: "NGÀY HẾT HẠN TRC", type: "TRC", label: "Thẻ TRC (임시거주증)" }
+        { col: "NGÀY HẾT HẠN HỘ CHIẾU", type: "PASSPORT", label: bi("Hộ chiếu", "여권") },
+        { col: "NGÀY HẾT HẠN GPLĐ", type: "WP", label: bi("GPLĐ", "노동허가서") },
+        { col: "NGÀY HẾT HẠN TRC", type: "TRC", label: bi("Thẻ TRC", "임시거주증") }
       ];
       checks.forEach(c => {
         const res = getDocAlertLevel(rec[c.col], c.type, rec);
@@ -865,9 +917,9 @@
           alerts.push({
             level: "WARNING",
             days: ppDays - trcDays,
-            docLabel: "Đối chiếu HC & TRC",
+            docLabel: bi("Đối chiếu HC & TRC", "여권·TRC 대조"),
             expiry: rec["NGÀY HẾT HẠN HỘ CHIẾU"],
-            lawHint: "Hộ chiếu ngắn hơn hạn TRC + 30 ngày (Luật XNC yêu cầu hộ chiếu dài hơn TRC ít nhất 30 ngày)"
+            lawHint: bi("Hộ chiếu ngắn hơn hạn TRC + 30 ngày (Luật XNC yêu cầu hộ chiếu dài hơn TRC ít nhất 30 ngày)", "여권 유효기간이 TRC 만료일+30일보다 짧습니다 (출입국법상 여권은 TRC보다 최소 30일 이상 길어야 합니다)")
           });
         }
       }
@@ -1981,7 +2033,7 @@
       badgeEl.textContent = allItems.length;
       if (allItems.length === 0) {
         badgeEl.className = "px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-600 text-white";
-        listEl.innerHTML = `<div class="text-emerald-700 font-medium py-1">✅ Tất cả Hộ chiếu, GPLĐ và Thẻ tạm trú (TRC) hiện đều an toàn theo mốc Luật hiện hành.</div>`;
+        listEl.innerHTML = `<div class="text-emerald-700 font-medium py-1">✅ ${bi("Tất cả Hộ chiếu, GPLĐ và Thẻ tạm trú (TRC) hiện đều an toàn theo mốc Luật hiện hành.", "모든 여권, 노동허가서 및 임시거주증(TRC)이 현행 법령 기준 안전하게 유지되고 있습니다.")}</div>`;
         return;
       }
 
@@ -1990,11 +2042,14 @@
         const isUrgent = item.level === "URGENT";
         const rowCls = isUrgent ? "bg-rose-50 hover:bg-rose-100 border-rose-200 text-rose-900" : "bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-900";
         const tagCls = isUrgent ? "bg-rose-600 text-white" : "bg-amber-500 text-white";
-        const dayText = item.days < 0 ? `Quá ${Math.abs(item.days)} ngày` : `Còn ${item.days} ngày`;
+        const dayText = item.days < 0
+          ? bi(`Quá ${Math.abs(item.days)} ngày`, `${Math.abs(item.days)}일 초과`)
+          : bi(`Còn ${item.days} ngày`, `${item.days}일 남음`);
+        const tagLabel = isUrgent ? `🚨 ${bi("KHẨN", "긴급")}` : `⏳ ${bi("SẮP HẠN", "만료 임박")}`;
         return `
           <div onclick="focusPersonInTable('${escapeHtml(item.name).replace(/'/g, "\\'")}')" class="cursor-pointer flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border transition ${rowCls}">
             <div class="flex flex-wrap items-center gap-2">
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${tagCls}">${isUrgent ? "🚨 KHẨN" : "⏳ SẮP HẠN"}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${tagCls}">${tagLabel}</span>
               <span class="font-bold">#${item.stt} ${escapeHtml(item.name)}</span>
               <span class="font-semibold">[${escapeHtml(item.docLabel)}: ${formatISOToDMY(item.expiry)} — ${dayText}]</span>
             </div>
@@ -2007,21 +2062,21 @@
       const c = cleanText(country);
       if (!c) return "";
       const low = c.toLowerCase();
-      let code = "🌐", cls = "bg-slate-100 text-slate-700 border-slate-200";
-      if (low.includes("hàn") || low.includes("korea")) { code = "KR"; cls = "bg-blue-50 text-blue-700 border-blue-200"; }
-      else if (low.includes("bangladesh")) { code = "BD"; cls = "bg-emerald-50 text-emerald-700 border-emerald-200"; }
-      else if (low.includes("nhật") || low.includes("japan")) { code = "JP"; cls = "bg-rose-50 text-rose-700 border-rose-200"; }
-      else if (low.includes("thái") || low.includes("thai")) { code = "TH"; cls = "bg-amber-50 text-amber-700 border-amber-200"; }
-      else if (low.includes("trung") || low.includes("china")) { code = "CN"; cls = "bg-red-50 text-red-700 border-red-200"; }
-      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-semibold ${cls}"><span class="text-[10px] font-bold opacity-80">${code}</span> ${escapeHtml(c)}</span>`;
+      let code = "🌐", cls = "bg-slate-100 text-slate-700 border-slate-200", label = c;
+      if (low.includes("hàn") || low.includes("korea")) { code = "KR"; cls = "bg-blue-50 text-blue-700 border-blue-200"; label = bi("Hàn Quốc", "대한민국", " · "); }
+      else if (low.includes("bangladesh")) { code = "BD"; cls = "bg-emerald-50 text-emerald-700 border-emerald-200"; label = bi("Bangladesh", "방글라데시", " · "); }
+      else if (low.includes("nhật") || low.includes("japan")) { code = "JP"; cls = "bg-rose-50 text-rose-700 border-rose-200"; label = bi("Nhật Bản", "일본", " · "); }
+      else if (low.includes("thái") || low.includes("thai")) { code = "TH"; cls = "bg-amber-50 text-amber-700 border-amber-200"; label = bi("Thái Lan", "태국", " · "); }
+      else if (low.includes("trung") || low.includes("china")) { code = "CN"; cls = "bg-red-50 text-red-700 border-red-200"; label = bi("Trung Quốc", "중국", " · "); }
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-semibold ${cls}"><span class="text-[10px] font-bold opacity-80">${code}</span> ${escapeHtml(label)}</span>`;
     }
 
     function getLaborBadgeHtml(rec) {
       const type = getLaborType(rec);
-      if (type === "EXEMPT_WP") return `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold bg-purple-50 text-purple-700 border-purple-200">${currentLang === "ko" ? "허가서 면제" : "Miễn GPLĐ"}</span>`;
-      if (type === "DEPENDENT") return `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold bg-orange-50 text-orange-700 border-orange-200">${currentLang === "ko" ? "동반가족" : "Phụ thuộc"}</span>`;
-      if (type === "HAS_WP") return `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold bg-slate-100 text-slate-700 border-slate-200">${currentLang === "ko" ? "주요 근로자" : "Lao động chính"}</span>`;
-      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold bg-slate-100 text-slate-600 border-slate-200">${currentLang === "ko" ? "근로자" : "Lao động chính"}</span>`;
+      if (type === "EXEMPT_WP") return `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold bg-purple-50 text-purple-700 border-purple-200">${bi("Miễn GPLĐ", "허가서 면제")}</span>`;
+      if (type === "DEPENDENT") return `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold bg-orange-50 text-orange-700 border-orange-200">${bi("Phụ thuộc", "동반가족")}</span>`;
+      if (type === "HAS_WP") return `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold bg-slate-100 text-slate-700 border-slate-200">${bi("Lao động chính", "주요 근로자")}</span>`;
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold bg-slate-100 text-slate-600 border-slate-200">${bi("Lao động chính", "근로자")}</span>`;
     }
 
     function computeProgressPercent(issueISO, expiryISO, docType) {
@@ -2040,13 +2095,13 @@
 
     function buildDocCardHtml({ docNo, issueISO, expiryISO, docType, rec, emptyTitle, emptySub, missingNoLabel, customTitle, isDependentSkip }) {
       if (isDependentSkip) {
-        return `<div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-3.5 py-3 text-[11px] text-slate-400 text-center">Diện phụ thuộc<br><span class="text-[10px]">Không cần GPLĐ</span></div>`;
+        return `<div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-3.5 py-3 text-[11px] text-slate-400 text-center">${bi("Diện phụ thuộc", "동반가족 대상")}<br><span class="text-[10px]">${bi("Không cần GPLĐ", "노동허가서 불필요")}</span></div>`;
       }
       if (!docNo && !expiryISO && !customTitle) {
         return `
           <div class="rounded-xl border border-dashed border-rose-300 bg-rose-50/50 px-3.5 py-2.5 min-w-[205px]">
-            <div class="text-rose-700 font-semibold text-xs flex items-center gap-1"><span>ⓘ</span> ${escapeHtml(emptyTitle || "Chưa có dữ liệu")}</div>
-            <div class="text-[11px] text-rose-500 mt-0.5">${escapeHtml(emptySub || "Cần bổ sung hồ sơ")}</div>
+            <div class="text-rose-700 font-semibold text-xs flex items-center gap-1"><span>ⓘ</span> ${escapeHtml(emptyTitle || bi("Chưa có dữ liệu", "데이터 없음"))}</div>
+            <div class="text-[11px] text-rose-500 mt-0.5">${escapeHtml(emptySub || bi("Cần bổ sung hồ sơ", "서류 보완 필요"))}</div>
           </div>`;
       }
 
@@ -2069,7 +2124,6 @@
         barCls = "bg-amber-400";
         trackCls = "bg-amber-100";
       } else if (docType === "WP" || docType === "TRC") {
-        // Warm subtle accent for normal WP/TRC matching reference visual hierarchy when < 365 days
         if (info.days !== null && info.days <= 365) {
           cardBorder = "border-amber-200/70 bg-amber-50/15";
           pillCls = "bg-amber-100/70 text-amber-800";
@@ -2082,17 +2136,19 @@
         ? `<span class="font-bold text-slate-800 text-xs">${escapeHtml(customTitle)}</span>`
         : (docNo
             ? `<span class="font-bold text-slate-800 text-xs">${escapeHtml(docNo)}</span>`
-            : `<span class="italic font-semibold text-rose-600 text-xs">${escapeHtml(missingNoLabel || "Chưa nhập số")}</span>`);
+            : `<span class="italic font-semibold text-rose-600 text-xs">${escapeHtml(missingNoLabel || bi("Chưa nhập số", "번호 미입력"))}</span>`);
 
       const pillText = info.days === null
-        ? "Chưa có hạn"
-        : (info.days < 0 ? `Quá ${Math.abs(info.days)} ngày` : `Còn ${info.days} ngày`);
+        ? bi("Chưa có hạn", "만료일 없음")
+        : (info.days < 0
+            ? bi(`Quá ${Math.abs(info.days)} ngày`, `${Math.abs(info.days)}일 초과`)
+            : bi(`Còn ${info.days} ngày`, `${info.days}일 남음`));
 
       const issueStr = issueISO ? formatISOToDMY(issueISO) : "—";
       const expiryStr = expiryISO ? formatISOToDMY(expiryISO) : "—";
 
       return `
-        <div title="${escapeHtml(info.lawHint || "")}" class="rounded-xl border ${cardBorder} px-3.5 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] min-w-[210px]">
+        <div title="${escapeHtml(info.lawHint || "")}" class="rounded-xl border ${cardBorder} px-3.5 py-2.5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] min-w-[220px]">
           <div class="flex items-center justify-between gap-2">
             <div class="truncate">${titleHtml}</div>
             <span class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold ${pillCls}">${pillText}</span>
@@ -2122,38 +2178,40 @@
       const missingBadges = [];
 
       if (laborType !== "DEPENDENT" && laborType !== "EXEMPT_WP" && !cleanText(rec["SỐ GPLĐ"]) && !rec["NGÀY HẾT HẠN GPLĐ"]) {
-        missingBadges.push("Thiếu dữ liệu GPLĐ");
+        missingBadges.push(bi("Thiếu dữ liệu GPLĐ", "노동허가서 정보 누락"));
       }
       if (!cleanText(rec["SỐ THẺ TRC"])) {
-        missingBadges.push("Thiếu số thẻ TRC");
+        missingBadges.push(bi("Thiếu số thẻ TRC", "TRC 번호 누락"));
       }
       if (!cleanText(rec["SỐ HỘ CHIẾU"])) {
-        missingBadges.push("Thiếu số hộ chiếu");
+        missingBadges.push(bi("Thiếu số hộ chiếu", "여권 번호 누락"));
       }
 
       let mainBadge = "";
       if (status === "URGENT") {
-        const txt = nearestDays < 0 ? `QUÁ HẠN (${Math.abs(nearestDays)} ngày)` : `KHẨN CẤP (${nearestDays} ngày)`;
+        const txt = nearestDays < 0
+          ? bi(`QUÁ HẠN (${Math.abs(nearestDays)} ngày)`, `만료 (${Math.abs(nearestDays)}일 초과)`)
+          : bi(`KHẨN CẤP (${nearestDays} ngày)`, `긴급 (${nearestDays}일 남음)`);
         mainBadge = `<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold text-[11px] shadow-sm"><span>🚨</span> ${txt}</div>`;
       } else if (status === "WARNING") {
-        mainBadge = `<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-200 font-semibold text-[11px]"><span>🕒</span> Sắp hạn (${nearestDays} ngày)</div>`;
+        mainBadge = `<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-200 font-semibold text-[11px]"><span>🕒</span> ${bi(`Sắp hạn (${nearestDays} ngày)`, `만료 임박 (${nearestDays}일)`)}</div>`;
       } else if (nearestDays < 99999) {
         const cls = nearestDays <= 365 ? "bg-amber-50 text-amber-900 border-amber-200/80" : "bg-emerald-50 text-emerald-800 border-emerald-200/80";
-        mainBadge = `<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-semibold text-[11px] ${cls}"><span>🕒</span> Đến hạn sau ${nearestDays} ngày</div>`;
+        mainBadge = `<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border font-semibold text-[11px] ${cls}"><span>🕒</span> ${bi(`Đến hạn sau ${nearestDays} ngày`, `${nearestDays}일 후 만료`)}</div>`;
       } else {
-        mainBadge = `<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 font-semibold text-[11px]">Chưa có ngày hết hạn</div>`;
+        mainBadge = `<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 font-semibold text-[11px]">${bi("Chưa có ngày hết hạn", "만료일 미등록")}</div>`;
       }
 
       const missingHtml = missingBadges.map(m =>
-        `<div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200/80 text-amber-800 text-[11px] font-medium"><span>⚠️</span> ${m}</div>`
+        `<div class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200/80 text-amber-800 text-[11px] font-medium"><span>⚠️</span> ${escapeHtml(m)}</div>`
       ).join("");
 
       return `
-        <div class="flex flex-col items-start gap-1.5 min-w-[165px]">
+        <div class="flex flex-col items-start gap-1.5 min-w-[180px]">
           ${mainBadge}
           ${missingHtml}
-          <button onclick="openRoadmapModal(${originalIndex})" class="text-[11px] font-semibold text-blue-600 hover:text-blue-800 hover:underline mt-0.5">
-            Xem lộ trình gia hạn &rsaquo;
+          <button onclick="openRoadmapModal(${originalIndex})" class="text-[11px] font-semibold text-blue-600 hover:text-blue-800 hover:underline mt-0.5 text-left">
+            ${bi("Xem lộ trình gia hạn", "연장 일정 보기")} &rsaquo;
           </button>
         </div>`;
     }
@@ -2161,8 +2219,9 @@
     function openRoadmapModal(index) {
       const rec = records[index];
       if (!rec) return;
-      document.getElementById("roadmapTitle").textContent = `📅 Lộ trình gia hạn — ${rec["HỌ VÀ TÊN"]}`;
+      document.getElementById("roadmapTitle").textContent = `📅 ${bi("Lộ trình gia hạn", "서류 연장 일정 안내")} — ${rec["HỌ VÀ TÊN"]}`;
       const editBtn = document.getElementById("roadmapEditBtn");
+      editBtn.textContent = `✏️ ${bi("Sửa hồ sơ này", "정보 수정하기")}`;
       if (isViewOnly) {
         editBtn.classList.add("hidden");
       } else {
@@ -2179,10 +2238,11 @@
       const alreadyExt = cleanText(rec["GIA HẠN"]).toUpperCase() === "X";
 
       const badgeFor = (lvl, d) => {
-        if (d === null) return `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 font-semibold">Chưa có ngày</span>`;
-        if (lvl === "URGENT") return `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">${d < 0 ? `Quá ${Math.abs(d)} ngày` : `Còn ${d} ngày`}</span>`;
-        if (lvl === "WARNING") return `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Còn ${d} ngày</span>`;
-        return `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">Còn ${d} ngày</span>`;
+        if (d === null) return `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 font-semibold">${bi("Chưa có ngày", "날짜 없음")}</span>`;
+        const lbl = d < 0 ? bi(`Quá ${Math.abs(d)} ngày`, `${Math.abs(d)}일 초과`) : bi(`Còn ${d} ngày`, `${d}일 남음`);
+        if (lvl === "URGENT") return `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">${lbl}</span>`;
+        if (lvl === "WARNING") return `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">${lbl}</span>`;
+        return `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-semibold">${lbl}</span>`;
       };
 
       const shiftDate = (iso, deltaDays) => {
@@ -2202,33 +2262,33 @@
         </div>
 
         <div class="p-3.5 rounded-xl border border-slate-200 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-800">1. Hộ chiếu: ${escapeHtml(rec["SỐ HỘ CHIẾU"] || "Chưa nhập")}</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-800">1. ${bi("Hộ chiếu", "여권")}: ${escapeHtml(rec["SỐ HỘ CHIẾU"] || bi("Chưa nhập", "미입력"))}</span>
             ${badgeFor(pp.level, pp.days)}
           </div>
-          <div class="text-slate-500">Hết hạn: <strong class="text-slate-800">${formatISOToDMY(rec["NGÀY HẾT HẠN HỘ CHIẾU"]) || "—"}</strong></div>
-          <div class="text-[11px] text-slate-600">${escapeHtml(pp.lawHint || "Cần bổ sung ngày hết hạn hộ chiếu.")}</div>
+          <div class="text-slate-500">${bi("Ngày hết hạn", "만료일")}: <strong class="text-slate-800">${formatISOToDMY(rec["NGÀY HẾT HẠN HỘ CHIẾU"]) || "—"}</strong></div>
+          <div class="text-[11px] text-slate-600">${escapeHtml(pp.lawHint || bi("Cần bổ sung ngày hết hạn hộ chiếu.", "여권 만료일을 보완해 주시기 바랍니다."))}</div>
         </div>
 
         <div class="p-3.5 rounded-xl border border-amber-200 bg-amber-50/30 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-800">2. GPLĐ / Miễn GPLĐ: ${escapeHtml(rec["SỐ GPLĐ"] || (getLaborType(rec) === "EXEMPT_WP" ? "Miễn GPLĐ" : "Chưa có"))}</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-800">2. ${bi("GPLĐ / Miễn GPLĐ", "노동허가서 / 면제")}: ${escapeHtml(rec["SỐ GPLĐ"] || (getLaborType(rec) === "EXEMPT_WP" ? bi("Miễn GPLĐ", "허가서 면제") : bi("Chưa có", "없음")))}</span>
             ${badgeFor(wp.level, wp.days)}
           </div>
-          <div class="text-slate-500">Hết hạn: <strong class="text-slate-800">${formatISOToDMY(rec["NGÀY HẾT HẠN GPLĐ"]) || "—"}</strong></div>
-          ${rec["NGÀY HẾT HẠN GPLĐ"] ? `<div class="text-[11px] text-indigo-800 font-medium">📌 Cửa sổ nộp theo NĐ 393/2026/NĐ-CP: từ <strong>${shiftDate(rec["NGÀY HẾT HẠN GPLĐ"], -90)}</strong> đến muộn nhất <strong>${shiftDate(rec["NGÀY HẾT HẠN GPLĐ"], -14)}</strong> (trước ít nhất 10 ngày làm việc).</div>` : ""}
-          ${alreadyExt ? `<div class="text-[11px] text-rose-700 font-bold">⚠️ Nhân sự đã có dấu GIA HẠN (1 lần) — theo NĐ 393/2026/NĐ-CP lần tới bắt buộc làm thủ tục CẤP MỚI.</div>` : ""}
-          <div class="text-[11px] text-slate-600">${escapeHtml(wp.lawHint || "Kiểm tra lại thông tin GPLĐ.")}</div>
+          <div class="text-slate-500">${bi("Ngày hết hạn", "만료일")}: <strong class="text-slate-800">${formatISOToDMY(rec["NGÀY HẾT HẠN GPLĐ"]) || "—"}</strong></div>
+          ${rec["NGÀY HẾT HẠN GPLĐ"] ? `<div class="text-[11px] text-indigo-800 font-medium">📌 ${bi(`Cửa sổ nộp theo NĐ 393/2026/NĐ-CP: từ <strong>${shiftDate(rec["NGÀY HẾT HẠN GPLĐ"], -90)}</strong> đến muộn nhất <strong>${shiftDate(rec["NGÀY HẾT HẠN GPLĐ"], -14)}</strong> (trước ít nhất 10 ngày làm việc).`, `시행령 393/2026 접수 기간: <strong>${shiftDate(rec["NGÀY HẾT HẠN GPLĐ"], -90)}</strong> ~ 늦어도 <strong>${shiftDate(rec["NGÀY HẾT HẠN GPLĐ"], -14)}</strong>까지 제출하시기 바랍니다 (만료 전 최소 영업일 10일 전).`, "<br>")}</div>` : ""}
+          ${alreadyExt ? `<div class="text-[11px] text-rose-700 font-bold">⚠️ ${bi("Nhân sự đã có dấu GIA HẠN (1 lần) — theo NĐ 393/2026/NĐ-CP lần tới bắt buộc làm thủ tục CẤP MỚI.", "이미 1회 연장 완료된 인원입니다 — 시행령 393/2026에 따라 차기 만료 시 반드시 신규 발급으로 진행하셔야 합니다.", "<br>")}</div>` : ""}
+          <div class="text-[11px] text-slate-600">${escapeHtml(wp.lawHint || bi("Kiểm tra lại thông tin GPLĐ.", "노동허가서 정보를 확인해 주시기 바랍니다."))}</div>
         </div>
 
         <div class="p-3.5 rounded-xl border border-sky-200 bg-sky-50/30 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-slate-800">3. Thẻ tạm trú (TRC): ${escapeHtml(rec["SỐ THẺ TRC"] || "Chưa nhập số thẻ")}</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-800">3. ${bi("Thẻ tạm trú (TRC)", "임시거주증 (TRC)")}: ${escapeHtml(rec["SỐ THẺ TRC"] || bi("Chưa nhập số thẻ", "번호 미입력"))}</span>
             ${badgeFor(trc.level, trc.days)}
           </div>
-          <div class="text-slate-500">Hết hạn: <strong class="text-slate-800">${formatISOToDMY(rec["NGÀY HẾT HẠN TRC"]) || "—"}</strong></div>
-          ${rec["NGÀY HẾT HẠN TRC"] ? `<div class="text-[11px] text-sky-900 font-medium">📌 Mốc khuyến nghị nộp gia hạn TRC: trước ngày <strong>${shiftDate(rec["NGÀY HẾT HẠN TRC"], -30)}</strong> (sau khi đã có kết quả GPLĐ).</div>` : ""}
-          <div class="text-[11px] text-slate-600">${escapeHtml(trc.lawHint || "Cần bổ sung thông tin thẻ tạm trú.")}</div>
+          <div class="text-slate-500">${bi("Ngày hết hạn", "만료일")}: <strong class="text-slate-800">${formatISOToDMY(rec["NGÀY HẾT HẠN TRC"]) || "—"}</strong></div>
+          ${rec["NGÀY HẾT HẠN TRC"] ? `<div class="text-[11px] text-sky-900 font-medium">📌 ${bi(`Mốc khuyến nghị nộp gia hạn TRC: trước ngày <strong>${shiftDate(rec["NGÀY HẾT HẠN TRC"], -30)}</strong> (sau khi đã có kết quả GPLĐ).`, `TRC 연장 권장 접수 기한: <strong>${shiftDate(rec["NGÀY HẾT HẠN TRC"], -30)}</strong> 이전 접수하시기 바랍니다 (노동허가서 결과 수령 후 진행).`, "<br>")}</div>` : ""}
+          <div class="text-[11px] text-slate-600">${escapeHtml(trc.lawHint || bi("Cần bổ sung thông tin thẻ tạm trú.", "임시거주증 정보를 보완해 주시기 바랍니다."))}</div>
         </div>
       `;
       document.getElementById("roadmapModal").classList.remove("hidden");
@@ -2243,7 +2303,10 @@
       const tbody = document.getElementById("tableBody");
       const emptyEl = document.getElementById("emptyState");
 
-      document.getElementById("tableCountInfo").textContent = `Hiển thị ${filtered.length} / ${records.length} nhân sự`;
+      document.getElementById("tableCountInfo").textContent = bi(
+        `Hiển thị ${filtered.length} / ${records.length} nhân sự`,
+        `총 ${records.length}명 중 ${filtered.length}명 표시`
+      );
 
       if (filtered.length === 0) {
         tbody.innerHTML = "";
@@ -2260,12 +2323,12 @@
         const roleLine = [rec["CHỨC DANH CÔNG VIỆC"], rec["VỊ TRÍ CÔNG VIỆC"]].filter(Boolean).join(" • ");
 
         const col1 = `
-          <div class="flex items-start gap-3 min-w-[225px]">
+          <div class="flex items-start gap-3 min-w-[235px]">
             <div class="w-7 h-7 rounded-full shrink-0 flex items-center justify-center text-[11px] font-bold mt-0.5 ${sttCls}">${escapeHtml(rec["STT"] || originalIndex + 1)}</div>
             <div class="space-y-1">
               <div class="font-bold text-slate-900 text-[13px] leading-snug">${escapeHtml(rec["HỌ VÀ TÊN"])}</div>
               ${roleLine ? `<div class="text-[11px] text-slate-500">${escapeHtml(roleLine)}</div>` : ""}
-              ${rec["NĂM SINH"] ? `<div class="text-[11px] text-slate-400">NS: ${formatISOToDMY(rec["NĂM SINH"])}</div>` : ""}
+              ${rec["NĂM SINH"] ? `<div class="text-[11px] text-slate-400">${bi("NS", "생년월일")}: ${formatISOToDMY(rec["NĂM SINH"])}</div>` : ""}
               <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
                 ${getCountryBadgeHtml(rec["QUỐC TỊCH"])}
                 ${getLaborBadgeHtml(rec)}
@@ -2279,9 +2342,9 @@
           expiryISO: rec["NGÀY HẾT HẠN HỘ CHIẾU"],
           docType: "PASSPORT",
           rec,
-          emptyTitle: "Chưa có dữ liệu HC",
-          emptySub: "Cần bổ sung hộ chiếu",
-          missingNoLabel: "Chưa nhập số HC"
+          emptyTitle: bi("Chưa có dữ liệu HC", "여권 정보 없음"),
+          emptySub: bi("Cần bổ sung hộ chiếu", "여권 보완 필요"),
+          missingNoLabel: bi("Chưa nhập số HC", "여권번호 미입력")
         });
 
         const col3 = buildDocCardHtml({
@@ -2290,11 +2353,11 @@
           expiryISO: rec["NGÀY HẾT HẠN GPLĐ"],
           docType: "WP",
           rec,
-          customTitle: laborType === "EXEMPT_WP" ? "Giấy xác nhận miễn GPLĐ" : "",
+          customTitle: laborType === "EXEMPT_WP" ? bi("Miễn GPLĐ", "노동허가서 면제") : "",
           isDependentSkip: laborType === "DEPENDENT" && !rec["SỐ GPLĐ"] && !rec["NGÀY HẾT HẠN GPLĐ"],
-          emptyTitle: "Chưa có dữ liệu",
-          emptySub: "Cần bổ sung hồ sơ",
-          missingNoLabel: "Chưa nhập số GPLĐ"
+          emptyTitle: bi("Chưa có dữ liệu", "데이터 없음"),
+          emptySub: bi("Cần bổ sung hồ sơ", "서류 보완 필요"),
+          missingNoLabel: bi("Chưa nhập số GPLĐ", "허가서 번호 미입력")
         });
 
         const col4 = buildDocCardHtml({
@@ -2303,9 +2366,9 @@
           expiryISO: rec["NGÀY HẾT HẠN TRC"],
           docType: "TRC",
           rec,
-          emptyTitle: "Chưa có dữ liệu TRC",
-          emptySub: "Cần bổ sung thẻ tạm trú",
-          missingNoLabel: "Chưa nhập số thẻ"
+          emptyTitle: bi("Chưa có dữ liệu TRC", "TRC 정보 없음"),
+          emptySub: bi("Cần bổ sung thẻ tạm trú", "임시거주증 보완 필요"),
+          missingNoLabel: bi("Chưa nhập số thẻ", "TRC 번호 미입력")
         });
 
         const col5 = buildAlertAssessmentHtml(rec, originalIndex);
